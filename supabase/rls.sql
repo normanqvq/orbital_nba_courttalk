@@ -1,5 +1,6 @@
 -- profiles policy: anyone read; users can insert and update their owns
 -- insert: with check; select: using
+-- complicated logics inside exist()
 alter table profiles enable row level security;
 
 create policy "Profiles are publicly readable"
@@ -75,7 +76,7 @@ create policy "Admin can release articles"
 on articles for insert
 with check (auth.uid() = user_id and exists (select 1 from profiles where id = auth.uid() and is_admin = true));
 
-create policy 'Admin can delete articles'
+create policy 'Admin can delete articles"
 on articles for delete
 using (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
 
