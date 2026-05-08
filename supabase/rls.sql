@@ -1,0 +1,99 @@
+-- profiles policy: anyone read; users can insert and update their owns
+-- insert: with check; select: using
+-- complicated logics inside exist()
+alter table profiles enable row level security;
+
+create policy "Profiles are publicly readable"
+on profiles for select
+using (true);
+
+create policy "Users can insert own profile"
+on profiles for insert
+with check (auth.uid() = id);
+
+create policy "Users can update own profile"
+on profiles for update
+using (auth.uid() = id);
+
+-- games: anyone can read, admin insert/update match data
+alter table games enable row level security;
+
+create policy "Anyone can read games"
+on games for select
+using (true);
+
+create policy "Admins can insert games"
+on games for insert
+with check (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+create policy "Admins can update games"
+on games for update
+using (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+-- player_ratings: anyone can read
+-- like hupu, only logged-in users insert/update own ratings
+alter table player_ratings enable row level security;
+
+create policy "Anyone can read player ratings"
+on player_ratings for select
+using (true);
+
+create policy "Users can insert own rating"
+on player_ratings for insert
+with check (auth.uid() = user_id);
+
+create policy "Users can update own rating"
+on player_ratings for update
+using (auth.uid() = user_id);
+
+-- posts: public read, logged-in users can post, author/admin can delete
+alter table posts enable row level security;
+
+create policy "Anyone can read posts"
+on posts for select
+using (true);
+
+create policy "Users can insert own post"
+on posts for insert
+with check (auth.uid() = user_id);
+
+create policy "Authors or admins can delete posts"
+on posts for delete
+using (
+    auth.uid() = user_id
+    or exists (select 1 from profiles where id = auth.uid() and is_admin = true)
+);
+
+-- Articles: Admin can release/delete, anyone can read
+-- DONT FORGET write select 1 from profiles!!
+alter table articles enable row level security;
+
+create policy "Anyone can read articles"
+on articles for select
+using (true);
+
+create policy "Admin can release articles"
+on articles for insert
+with check (auth.uid() = user_id and exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+create policy "Admin can delete articles"
+on articles for delete
+using (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+-- Comments: anyone can comment, authors or admin can delete
+alter table comments enable row level security;
+
+create policy "Anyone can read comments"
+on comments for select
+using (true);
+
+create policy "Users can insert own comments"
+on comments for insert
+with check (auth.uid() = user_id);
+
+create policy "Authors or admins can delete comments"
+on comments for delete
+using (
+    auth.uid() = user_id
+    or exists (select 1 from profiles where id = auth.uid() and is_admin = true)
+);
