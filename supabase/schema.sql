@@ -49,13 +49,14 @@ create table articles(
     created_at timestamptz not null default now()
 );
 
--- comments shared across games, posts, articles (polymorphic)
--- target_type tells us which table, target_id tells us which row
+-- target_type: which table
+-- target_id: which row
+
 create table comments (
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references profiles(id) on delete cascade,
     target_type text not null check (target_type in ('game', 'post', 'article')),
-    target_id uuid not null, -- no FK here, can point to 3 different tables
+    target_id uuid not null, -- no FK here, 1 -> 3 different tables
     body text not null,
     created_at timestamptz not null default now()
 );
