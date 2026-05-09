@@ -1,4 +1,4 @@
---insert auth.user as preference, set password for all 3 is "password", which used for testing
+-- test auth users for local/dev testing
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 values
 ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'alice@test.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now()),
@@ -29,14 +29,14 @@ insert into articles (id, user_id, title, body, team_tags)
 values
 ('00000000-0000-0000-0000-000000000301', '00000000-0000-0000-0000-000000000003', 'Lakers edge Warriors 110-105', 'LeBron James scored 32 points to lead the Lakers past the Warriors on Tuesday night. Anthony Davis added 24 points and 12 rebounds.', '{"LAL","GSW"}');
 
--- ratings for the lakers game, player_id is from the NBA API
+-- ratings for the lakers game
 insert into player_ratings (user_id, game_id, player_id, score)
 values
-('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101', '2544', 9.0), -- alice rates LeBron
-('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101', '201939', 6.5), -- alice rates Steph
-('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000101', '2544', 8.5); -- bob rates LeBron
+('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101', '2544', 9.0), -- NBA Players API
+('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101', '201939', 6.5), 
+('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000101', '2544', 8.5); 
 
--- comments on article, post, and game to test all 3 target types
+-- -- comments for different parts articles posts and games
 insert into comments (user_id, target_type, target_id, body)
 values
 ('00000000-0000-0000-0000-000000000002', 'article', '00000000-0000-0000-0000-000000000301', 'steph needs to find his rhythm again'),
