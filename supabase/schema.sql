@@ -51,7 +51,6 @@ create table articles(
 
 -- target_type: which table
 -- target_id: which row
-
 create table comments (
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references profiles(id) on delete cascade,
@@ -61,5 +60,19 @@ create table comments (
     created_at timestamptz not null default now()
 );
 
--- makes fetching comments for a specific game/post/article fast
+-- faster comments under one game/post/article
 create index idx_comments_target on comments (target_type, target_id);
+
+-- when signup: add profile row
+create or replace function handle_new_user()
+returns trigger as $$
+begin
+    insert into profiles (id, username)
+    values (new.id, new.raw_user_meta_data ->> 'username');
+    return new;
+end;
+$$ language plpgsql security definer;
+
+create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function handle_new_user();
