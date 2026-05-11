@@ -1,0 +1,10 @@
+<svg width = "72" height = "72" viewBox = "0 0 72 72" fill = "none" xmlns = "http://www.w3.org/2000/svg">
+  <rect width = "72" height = "72" rx = "14" fill = "#f97316"/>
+  <circle cx = "36" cy = "36" r = "18" stroke = "white" stroke-width = "3"/>
+  <path d = "M18 36H54" stroke = "white" stroke-width = "3" stroke-linecap = "round"/>
+  <path d = "M36 18C30 24 27 30 27 36C27 42 30 48 36 54" stroke = "white" stroke-width = "3" stroke-linecap = "round"/>
+  <path d = "M36 18C42 24 45 30 45 36C45 42 42 48 36 54" stroke = "white" stroke-width = "3" stroke-linecap = "round"/>
+  <path d = "M23 27H49" stroke = "white" stroke-width = "3" stroke-linecap = "round"/>
+  <path d = "M23 45H49" stroke = "white" stroke-width = "3" stroke-linecap = "round"/>
+</svg>
+
