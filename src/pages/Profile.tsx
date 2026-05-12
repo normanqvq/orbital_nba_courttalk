@@ -1,4 +1,4 @@
-import { useState, useEffect, type SyntheticEvent } from 'react'
+import { useState, useEffect} from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import supabase from '../lib/supabase'
@@ -12,7 +12,6 @@ function Profile(){
     const [username, set_username] = useState('')
     const [favor_team1, set_favor_team1] = useState('')
     const [favor_team2, set_favor_team2] = useState('')
-    const [loading, set_loading] = useState(false)
     const [msg, set_msg] = useState<string | null>(null) //success or error message
 
     // if not logged in (user is null), back to login page
@@ -24,40 +23,52 @@ function Profile(){
     useEffect(() => {
         if (!user) return
         async function fetch_profile(){
-            const { data } = await supabase.from('profiles').select('*').eq('id', user!.id).single()
-            //get data from supabase
+            const { data, error } = await supabase.from('profiles').select('*').eq('id', user!.id).single()
+
+            if (error){
+                console.error('fetch profile failed:', error.message)
+                return
+            }
+
             if (data){
                 set_username(data.username || '')
                 set_favor_team1(data.favorite_team1 || '')
                 set_favor_team2(data.favorite_team2 || '') //if null, give empty string
-            }
+            }   
         }
         fetch_profile()
     }, [user])
 
     if (!user) return null
 
-    // save favorite teams
-    async function handle_save(e: SyntheticEvent){
-        e.preventDefault()
-        set_loading(true)
-        set_msg(null)
+    // save favorite teams, both of them cannot be same
+    async function save_team(col: string, val: string){
+        if (col === 'favorite_team1' && val && val === favor_team2){
+            set_msg('Two teams cannot be same!')
+            return
+        }
+        if (col === 'favorite_team2' && val && val === favor_team1){
+            set_msg('Two teams cannot be same!')
+            return
+        }
+        const { error } = await supabase.from('profiles').update({[col] : val || null}).eq('id', user!.id)
 
-        const { error } = await supabase.from('profiles').update({ favorite_team1: favor_team1 || null, favorite_team2: favor_team2 || null }).eq('id', user!.id)
-
-        set_loading(false)
-        if (error){
-            set_msg('Failed to save: ' + error.message)
+        if (error) {
+            console.error('Save failed: ', error.message)
+            set_msg('Could not be saved!')
         } else {
-            set_msg('Saved!')
+            set_msg ('Saved!')
         }
     }
 
-    // abbr: LAL GSW key to teams object key
-    // can only select teams from team_options
-    const team_options = Object.entries(teams).map(([abbr, team]) => (
-        <option key = {abbr} value = {abbr}>{team.name}</option>
-    ))
+    // abbr: LAL GSW key to teams object key，can only select teams from team_options
+    const team_choices = []
+    const team_entries = Object.entries(teams)
+    for(let i = 0;i < team_entries.length; i++){
+        const abbr = team_entries[i][0]
+        const team = team_entries[i][1]
+        team_choices.push(<option key = {abbr} value = {abbr}>{team.name}</option>)
+    }
 
     return(
         <div className = "min-h-screen flex items-center justify-center px-4">
@@ -78,17 +89,26 @@ function Profile(){
 
                     <hr className = "border-gray-700 my-6" />
 
-                    <form onSubmit = {handle_save} className = "flex flex-col gap-4">
-                        {/* favorite team 1 dropdown */}
+                    <div>
                         <div>
                             <label className = "text-gray-300 text-sm mb-1 block">Favorite Team 1</label>
                             <select
                                 className = "w-full bg-gray-800 border border-gray-600 text-white p-3 rounded-lg focus:border-orange-500 focus:outline-none"
                                 value = {favor_team1}
-                                onChange = {e => set_favor_team1(e.target.value)}
+                                onChange = {e => {
+                                    const new_team = e.target.value
+                                    if (new_team !== '' && new_team === favor_team2){
+                                        set_msg('Failed! Two teams cannot be same!')
+                                        return
+                                    } else {
+                                        set_favor_team1(e.target.value)
+                                        save_team('favorite_team1', e.target.value)
+                                    } 
+                                    }
+                                }
                             >
                                 <option value = "">-- Select --</option>
-                                {team_options}
+                                {team_choices}
                             </select>
                         </div>
 
@@ -98,27 +118,29 @@ function Profile(){
                             <select
                                 className = "w-full bg-gray-800 border border-gray-600 text-white p-3 rounded-lg focus:border-orange-500 focus:outline-none"
                                 value = {favor_team2}
-                                onChange = {e => set_favor_team2(e.target.value)}
+                                onChange = {e => {
+                                    const new_team = e.target.value
+                                    if (new_team !== '' && new_team === favor_team1){
+                                        set_msg('Failed! Two teams cannot be same!')
+                                        return
+                                    } else {
+                                        set_favor_team2(e.target.value)
+                                        save_team('favorite_team2', e.target.value)
+                                    }
+                                }}
                             >
                                 <option value = "">-- Select --</option>
-                                {team_options}
+                                {team_choices}
                             </select>
                         </div>
 
                         {msg && (
                             <p className = {msg.startsWith('Failed') ? "text-red-400 text-sm" : "text-green-400 text-sm"}>
-                                {msg}
+                                {msg} {/* use start of info to find whether failed */}
                             </p>
                         )}
 
-                        <button
-                            type = "submit"
-                            className = "w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-full disabled:opacity-50 mt-2"
-                            disabled = {loading}
-                        >
-                            {loading ? 'Saving...' : 'Save changes'}
-                        </button>
-                    </form>
+                    </div>
 
                     <hr className = "border-gray-700 my-6" />
 
