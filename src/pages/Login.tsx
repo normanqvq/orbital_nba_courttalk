@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import logo from '../assets/courttalk-icon.svg'
 
 function Login(){
     const { login, error } = useAuth()
@@ -22,17 +23,13 @@ function Login(){
     }
 
     return(
-        <div className = "min-h-[80vh] flex items-center justify-center px-4">
+        <div className = "min-h-screen flex items-center justify-center px-4">
             <div className = "w-full max-w-md bg-gray-900 border border-gray-700 rounded-2xl shadow-lg overflow-hidden">
                 <div className = "h-1 bg-gradient-to-r from-orange-500 to-orange-400"></div>
 
                 <div className = "p-8">
                     <div className = "flex items-center gap-2 mb-6">
-                        <div className = "w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center">
-                            <svg xmlns = "http://www.w3.org/2000/svg" className = "w-5 h-5 text-white" fill = "none" viewBox = "0 0 24 24" stroke = "currentColor">
-                                <path strokeLinecap = "round" strokeLinejoin = "round" strokeWidth = {2} d = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM2 12h20M12 2c2.5 2.5 4 6 4 10s-1.5 7.5-4 10M12 2c-2.5 2.5-4 6-4 10s1.5 7.5 4 10" />
-                            </svg>
-                        </div>
+                        <img src = {logo} alt = "CourtTalk" className = "w-9 h-9" />
                         <span className = "text-white text-lg font-semibold">
                             Court<span className = "text-orange-400">Talk</span>
                         </span>
@@ -78,9 +75,6 @@ function Login(){
                                     {show_pw ? 'Hide' : 'Show'}
                                 </button>
                             </div>
-                            <p className = "text-orange-500 text-sm text-right mt-1 hover:underline cursor-pointer">
-                                Forgot password?
-                            </p>
                         </div>
 
                         {error && <p className = "text-red-400 text-sm">{error}</p>}
@@ -102,7 +96,7 @@ function Login(){
                 </div>
 
                 <p className = "text-gray-500 text-xs text-center pb-4">
-                    &copy; 2026 NBA CourtTalk &middot; Built by students, for fans
+                    © 2026 NBA CourtTalk · Built by students, for fans
                 </p>
             </div>
         </div>
