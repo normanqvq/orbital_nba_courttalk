@@ -161,3 +161,5 @@ function Profile(){
 }
 
 export default Profile
+
+// NEXT TIME: I need to add avatar in profile, should be finished in Milestone2.
