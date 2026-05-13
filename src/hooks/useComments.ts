@@ -45,7 +45,7 @@ export function useComments(filter: target_filt){
 
     async function add_comment(body: string) {
         const { data: user_data } = await supabase.auth.getUser()
-        if (!user_data.user) return //if not login, cannot comment
+        if (!user_data.user) return { success: false } //not logged in
 
         const { data, error: add_com_err } = await supabase.from('comments')
             .insert({
@@ -58,11 +58,12 @@ export function useComments(filter: target_filt){
 
         if(add_com_err){
             set_error(add_com_err.message)
-            return
+            return { success: false }
         }
         if(data){
             set_comment([...comment, data])
         }
+        return { success: true }
     }
 
     async function del_comment(comment_id: string){
