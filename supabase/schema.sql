@@ -4,6 +4,8 @@ create table profiles(
     username text not null,
     avatar_url text, -- profile photo
     is_admin boolean not null default false,
+    favorite_team1 text,
+    favorite_team2 text,  -- I designed that one account have 2 favorite_team like LAL and CLE(add in profile)
     created_at timestamptz not null default now()
 );
 
