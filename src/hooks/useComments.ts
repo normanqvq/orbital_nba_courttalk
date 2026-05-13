@@ -44,8 +44,17 @@ export function useComments(filter: target_filt){
 
 
     async function add_comment(body: string) {
+
+        if (body.trim() === '') {
+            set_error('Comment cannot be empty.')
+            return { success: false }
+        } 
+
         const { data: user_data } = await supabase.auth.getUser()
-        if (!user_data.user) return { success: false } //not logged in
+        if (!user_data.user){
+            set_error('Please login before commenting!')
+            return { success: false }
+        } //not logged in
 
         const { data, error: add_com_err } = await supabase.from('comments')
             .insert({
@@ -60,6 +69,9 @@ export function useComments(filter: target_filt){
             set_error(add_com_err.message)
             return { success: false }
         }
+
+        set_error(null)
+
         if(data){
             set_comment([...comment, data])
         }
@@ -71,7 +83,7 @@ export function useComments(filter: target_filt){
 
         if(del_com_err){
             set_error(del_com_err.message)
-            return
+            return {success: false}
         }
 
         // push back other comments except for deleted one
@@ -82,6 +94,9 @@ export function useComments(filter: target_filt){
             }
         }
         set_comment(remain_com)
+        
+        set_error(null) //rmb clear up
+        return {success: true}
     }
     return { comment, loading, error, add_comment, del_comment }
 }
