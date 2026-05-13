@@ -34,6 +34,8 @@ export function useGames(filter?: game_filter){
                 return
             }
 
+            set_error(null) //clean up old error
+
             if(data){
                 set_game(data)
             } else {
