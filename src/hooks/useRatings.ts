@@ -39,7 +39,7 @@ export function useRatings(game_id: string){
 
     async function submit_rating(player_id: string, score: number){
         if(score < 0 || score > 10){
-            set_error('Score must be between 1 and 10!')
+            set_error('Score must be between 0 and 10!')
             return {success: false}
         }
 
@@ -121,13 +121,20 @@ export function useRatings(game_id: string){
     }
 
     function show_my_rating(player_id: string, user_id: string){
+        const my_rats: player_ratings[] = []
         for(let i = 0; i < ratings.length; i++){
             if(ratings[i].player_id === player_id && ratings[i].user_id === user_id){
                 // see myself rating given to specific player like KD
-                return ratings[i].score
+                my_rats.push(ratings[i])
             }
         }
-        return null //if didn't score
+        if(my_rats.length === 0) return 0
+        my_rats.sort((a, b) => {
+            if (b.created_at > a.created_at) return 1
+            if (a.created_at > b.created_at) return -1
+            return 0
+        })
+        return my_rats[0].score //if didn't score
     }
 
     return {ratings, loading, error, submit_rating, get_count, get_avg_latest, show_my_rating}
