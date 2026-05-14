@@ -127,6 +127,7 @@ export function useRatings(game_id: string){
                 return ratings[i].score
             }
         }
+        return null //if didn't score
     }
 
     return {ratings, loading, error, submit_rating, get_count, get_avg_latest, show_my_rating}
