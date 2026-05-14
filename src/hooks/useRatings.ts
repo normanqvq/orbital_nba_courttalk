@@ -38,7 +38,7 @@ export function useRatings(game_id: string){
     }, [game_id])
 
     async function submit_rating(player_id: string, score: number){
-        if(score < 1 || score > 10){
+        if(score < 0 || score > 10){
             set_error('Score must be between 1 and 10!')
             return {success: false}
         }
@@ -120,5 +120,14 @@ export function useRatings(game_id: string){
         return total / count
     }
 
-    return {ratings, loading, error, submit_rating, get_count, get_avg_latest}
+    function show_my_rating(player_id: string, user_id: string){
+        for(let i = 0; i < ratings.length; i++){
+            if(ratings[i].player_id === player_id && ratings[i].user_id === user_id){
+                // see myself rating given to specific player like KD
+                return ratings[i].score
+            }
+        }
+    }
+
+    return {ratings, loading, error, submit_rating, get_count, get_avg_latest, show_my_rating}
 }
