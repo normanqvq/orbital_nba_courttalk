@@ -15,6 +15,8 @@ function CommentSection({target_id, target_type} : comment_sec){
     const [show_success, set_show_success] = useState(false) //initially don't show
 
     async function handle_submit(){
+        if (input.trim() === '') return
+
         const result = await add_comment(input) 
 
         if(result.success){
@@ -57,7 +59,9 @@ function CommentSection({target_id, target_type} : comment_sec){
                     className = "w-full bg-gray-800 text-white p-3 rounded-lg border border-gray-700"
                     rows = {3}
                 />
-                <button onClick = {handle_submit} className = "mt-2 bg-orange-500 text-white px-4 py-2 rounded-lg">
+                <button onClick = {handle_submit} 
+                        disabled = {input.trim() === ""}
+                        className = {input.trim() === "" ? "mt-2 bg-gray-600 text-white px-4 py-2 rounded-lg" : "mt-2 bg-orange-500 text-white px-4 py-2 rounded-lg"}>
                     Post
                 </button>
             </div>
