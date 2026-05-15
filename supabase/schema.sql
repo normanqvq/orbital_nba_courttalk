@@ -53,13 +53,21 @@ create table articles(
 
 -- target_type: which table
 -- target_id: which row
-create table comments (
+create table comments(
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references profiles(id) on delete cascade,
     target_type text not null check (target_type in ('game', 'post', 'article')),
     target_id uuid not null, -- no FK here, 1 -> 3 different tables
     body text not null,
     created_at timestamptz not null default now()
+);
+
+create table comment_likes(
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references profiles(id) on delete cascade,
+    comment_id uuid not null references comments(id) on delete cascade,
+    created_at timestamptz not null default now(),
+    unique (user_id, comment_id) -- likes only 1 time
 );
 
 -- faster comments under one game/post/article

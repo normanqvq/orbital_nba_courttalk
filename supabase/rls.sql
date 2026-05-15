@@ -97,3 +97,18 @@ using (
     auth.uid() = user_id
     or exists (select 1 from profiles where id = auth.uid() and is_admin = true)
 );
+
+-- Comment_likes: all people can select, login users could only insert/delete
+alter table comment_likes enable row level security;
+
+create policy "Anyone can read likes"
+on comment_likes for select
+using (true);
+
+create policy "Users can insert own like"
+on comment_likes for insert
+with check (auth.uid() = user_id);
+
+create policy "Users can delete own like"
+on comment_likes for delete
+using (auth.uid() = user_id);
