@@ -58,6 +58,7 @@ create table comments(
     user_id uuid not null references profiles(id) on delete cascade,
     target_type text not null check (target_type in ('game', 'post', 'article')),
     target_id uuid not null, -- no FK here, 1 -> 3 different tables
+    parent_id uuid references comments(id) on delete cascade, -- null = top-level, has value = reply
     body text not null,
     created_at timestamptz not null default now()
 );

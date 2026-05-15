@@ -54,6 +54,7 @@ export interface comments{
     body: string
     created_at: string
     profiles?: { username: string }
+    parent_id: string | null
 }
 
 export interface comment_likes{
