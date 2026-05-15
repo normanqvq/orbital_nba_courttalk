@@ -48,19 +48,26 @@ function CommentSection({target_id, target_type} : comment_sec){
     const comment_list = []
     for (let i = 0; i < comment.length; i++) {
         comment_list.push(
-            <div key = {comment[i].id} className = "border-b border-gray-700 py-4">
+            <div key = {comment[i].id} className = "border-b border-gray-700 py-4 flex gap-3">
 
-                <div className = "flex justify-between">
-                    <span className = "text-gray-400 text-sm">{comment[i].profiles?.username}</span>  {/* use?. --> profile === null, no error*/}
-                    <span className = "text-gray-500 text-xs">{time_passed(comment[i].created_at)}</span>
+                <div className = 'w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white text-sm font-bold'>
+                    { comment[i].profiles?.username?.charAt(0).toUpperCase() || "?" }
                 </div>
-                <p className = "text-white mt-2">{comment[i].body}</p>
 
-                {user && user.id === comment[i].user_id && (
-                    <button onClick = {() => del_comment(comment[i].id)} className = "text-red-400 text-sm mt-2">
-                        Delete
-                    </button>
-                )}
+                <div className = "flex-1">
+                    <div className = "flex justify-between">
+                        <span className = "text-gray-400 text-sm">{comment[i].profiles?.username}</span>  {/* use?. --> profile === null, no error*/}
+                        <span className = "text-gray-500 text-xs">{time_passed(comment[i].created_at)}</span>
+                    </div>
+                    <p className = "text-white mt-2">{comment[i].body}</p>
+
+                    {user && user.id === comment[i].user_id && (
+                        <button onClick = {() => del_comment(comment[i].id)} className = "text-red-400 text-sm mt-2">
+                            Delete
+                        </button>
+                    )}
+                </div>
+                
             </div>
         )
     }
@@ -113,5 +120,5 @@ function CommentSection({target_id, target_type} : comment_sec){
     )
 }
 
-// Next Version: show username + avatar by first letter + likes + duplicated layers reply + TOP COMMENT
+// likes + duplicated layers reply + TOP COMMENT
 export default CommentSection
