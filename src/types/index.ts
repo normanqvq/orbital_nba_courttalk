@@ -55,3 +55,10 @@ export interface comments{
     created_at: string
     profiles?: { username: string }
 }
+
+export interface comment_likes{
+    id: string
+    user_id: string
+    comment_id: string
+    created_at: string
+}
