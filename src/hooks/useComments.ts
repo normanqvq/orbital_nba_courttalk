@@ -54,7 +54,7 @@ export function useComments(filter: target_filt){
     }, [filter.target_type, filter.target_id])
 
 
-    async function add_comment(body: string) {
+    async function add_comment(body: string, parent_id?: string) {
 
         if (body.trim() === '') {
             set_error('Comment cannot be empty.')
@@ -72,8 +72,9 @@ export function useComments(filter: target_filt){
                 user_id: user_data.user.id,
                 target_type: filter.target_type,
                 target_id: filter.target_id,
-                body
-            }).select()   // return the inserted row
+                body,
+                parent_id: parent_id || null    //if value --> send value; if no value --> null
+            }).select('*, profiles(username)')   // return the inserted row
             .single()   // only 1 row so get object not array
 
         if(add_com_err){
