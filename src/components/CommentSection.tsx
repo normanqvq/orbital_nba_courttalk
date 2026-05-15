@@ -27,7 +27,7 @@ function time_passed(timestamp: string){
 
 
 function CommentSection({target_id, target_type} : comment_sec){
-    const { comment, loading, error, add_comment, del_comment } = useComments ({target_id, target_type})
+    const { comment, likes, loading, error, add_comment, del_comment, like_comment, unlike_comment } = useComments ({target_id, target_type})
     const { user } = useAuth() //js get user from Auth
 
     const [input, set_input] = useState("")
@@ -45,27 +45,71 @@ function CommentSection({target_id, target_type} : comment_sec){
         }
     }
 
+    // find TOP COMMENT
+    let top_comment_id = ""
+    let top_like_count = 0
+
+    for (let i = 0; i < comment.length; i++){
+        let count = 0
+        for (let j = 0; j < likes.length; j++){
+            if (likes[j].comment_id === comment[i].id){
+                count ++
+            }
+        }
+        if (count > top_like_count){
+            top_like_count = count
+            top_comment_id = comment[i].id
+        }
+    }
+    
     const comment_list = []
     for (let i = 0; i < comment.length; i++) {
+
+        // Compute like_count/ unlike_count
+        let like_count = 0
+        let user_liked = false
+        for (let j = 0; j < likes.length; j++){
+            if (likes[j].comment_id === comment[i].id) {
+                like_count++
+                if (user && likes[j].user_id === user.id) {
+                    user_liked = true
+                }
+            }
+        }
+
+
         comment_list.push(
             <div key = {comment[i].id} className = "border-b border-gray-700 py-4 flex gap-3">
 
                 <div className = 'w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white text-sm font-bold'>
-                    { comment[i].profiles?.username?.charAt(0).toUpperCase() || "?" }
+                    { comment[i].profiles?.username?.charAt(0).toUpperCase() || "?" } {/* ?.username --> profile null(stop) not null(get username) */}
                 </div>
 
                 <div className = "flex-1">
                     <div className = "flex justify-between">
-                        <span className = "text-gray-400 text-sm">{comment[i].profiles?.username}</span>  {/* use?. --> profile === null, no error*/}
+                        <div className = "flex items-center gap-2">
+                            <span className = "text-gray-400 text-sm">{comment[i].profiles?.username}</span>
+                            {comment[i].id === top_comment_id && top_like_count > 0 && (
+                                <span className = "bg-yellow-900/50 text-yellow-400 text-xs px-2 py-0.5 rounded border border-yellow-400/50 font-bold">TOP COMMENT</span>
+                            )}
+                        </div>
                         <span className = "text-gray-500 text-xs">{time_passed(comment[i].created_at)}</span>
                     </div>
                     <p className = "text-white mt-2">{comment[i].body}</p>
 
-                    {user && user.id === comment[i].user_id && (
-                        <button onClick = {() => del_comment(comment[i].id)} className = "text-red-400 text-sm mt-2">
-                            Delete
+                    <div className = "flex items-center mt-2">
+                        <button
+                            onClick = {() => user_liked ? unlike_comment(comment[i].id) : like_comment(comment[i].id)}
+                            className = {user_liked ? "text-orange-400 text-sm mr-4" : "text-gray-400 text-sm mr-4"}
+                        >
+                            👍 {like_count}
                         </button>
-                    )}
+                        {user && user.id === comment[i].user_id && (
+                            <button onClick = {() => del_comment(comment[i].id)} className = "text-red-400 text-sm">
+                                Delete
+                            </button> 
+                        )} {/* alr login + self-send comment --> show Delete button */}
+                    </div>
                 </div>
                 
             </div>
@@ -120,5 +164,5 @@ function CommentSection({target_id, target_type} : comment_sec){
     )
 }
 
-// likes + duplicated layers reply + TOP COMMENT
+// duplicated layers reply
 export default CommentSection
