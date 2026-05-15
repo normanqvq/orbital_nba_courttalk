@@ -16,7 +16,7 @@ export function useComments(filter: target_filt){
     useEffect(() => {
         async function fetch_comments(){
             set_loading(true)
-            const query = supabase.from('comments').select('*').order('created_at',{ascending: true})
+            const query = supabase.from('comments').select('*, profiles(username)').order('created_at',{ascending: true})
             .eq('target_type', filter.target_type)
             .eq('target_id', filter.target_id)
 
@@ -94,7 +94,7 @@ export function useComments(filter: target_filt){
             }
         }
         set_comment(remain_com)
-        
+
         set_error(null) //rmb clear up
         return {success: true}
     }

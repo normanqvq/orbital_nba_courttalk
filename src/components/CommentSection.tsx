@@ -6,6 +6,25 @@ interface comment_sec{
     target_id : string
     target_type : string
 }
+//showing '1h ago' but not '10:33am'
+function time_passed(timestamp: string){
+    const now = new Date()
+    const past = new Date(timestamp)
+    const diff = Math.floor( (now.getTime() - past.getTime()) / 1000) // ms --> s
+
+    if (diff < 60) {
+        return 'just now'
+    } else if (diff < 3600) {
+        return Math.floor(diff / 60) + 'm ago'
+    } else if (diff < 86400) {
+        return Math.floor(diff / 3600) + 'h ago'
+    } else if (diff < 604800){
+        return Math.floor(diff / 86400) + 'd ago'
+    }
+
+    return past.toLocaleDateString() // show dates more than 7 days
+}
+
 
 function CommentSection({target_id, target_type} : comment_sec){
     const { comment, loading, error, add_comment, del_comment } = useComments ({target_id, target_type})
@@ -32,8 +51,8 @@ function CommentSection({target_id, target_type} : comment_sec){
             <div key = {comment[i].id} className = "border-b border-gray-700 py-4">
 
                 <div className = "flex justify-between">
-                    <span className = "text-gray-400 text-sm">{comment[i].user_id}</span>
-                    <span className = "text-gray-500 text-xs">{comment[i].created_at}</span>
+                    <span className = "text-gray-400 text-sm">{comment[i].profiles?.username}</span>  {/* use?. --> profile === null, no error*/}
+                    <span className = "text-gray-500 text-xs">{time_passed(comment[i].created_at)}</span>
                 </div>
                 <p className = "text-white mt-2">{comment[i].body}</p>
 
@@ -61,7 +80,7 @@ function CommentSection({target_id, target_type} : comment_sec){
                 />
                 <button onClick = {handle_submit} 
                         disabled = {input.trim() === ""}
-                        className = {input.trim() === "" ? "mt-2 bg-gray-600 text-white px-4 py-2 rounded-lg" : "mt-2 bg-orange-500 text-white px-4 py-2 rounded-lg"}>
+                        className = {input.trim() === "" ? "mt-2 bg-gray-600 text-gray-400 px-4 py-2 rounded-lg" : "mt-2 bg-orange-500 text-white px-4 py-2 rounded-lg"}>
                     Post
                 </button>
             </div>
