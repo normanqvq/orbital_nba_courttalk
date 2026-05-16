@@ -6,7 +6,7 @@ import { teams } from '../lib/constants'
 import logo from '../assets/courttalk-icon.svg'
 
 function Profile(){
-    const { user, logout } = useAuth()
+    const { user, loading, logout } = useAuth()
     const navi = useNavigate()
 
     const [username, set_username] = useState('')
@@ -15,9 +15,10 @@ function Profile(){
     const [msg, set_msg] = useState<string | null>(null) //success or error message
 
     // if not logged in (user is null), back to login page
+    // wait for loading to finish first, otherwise user is null during getSession()
     useEffect(() => {
-        if (!user) navi('/login')
-    }, [user, navi])
+        if (!loading && !user) navi('/login')
+    }, [user, loading, navi])
 
     //when loading pages, show favor_team
     useEffect(() => {
@@ -39,6 +40,7 @@ function Profile(){
         fetch_profile()
     }, [user])
 
+    if (loading) return null // still checking session, dont render yet
     if (!user) return null
 
     // save favorite teams, both of them cannot be same

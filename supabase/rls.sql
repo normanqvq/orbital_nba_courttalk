@@ -112,3 +112,24 @@ with check (auth.uid() = user_id);
 create policy "Users can delete own like"
 on comment_likes for delete
 using (auth.uid() = user_id);
+
+grant select on profiles to anon;
+grant select, insert, update on profiles to authenticated;
+
+grant select on games to anon;
+grant select on games to authenticated;
+
+grant select on player_ratings to anon;
+grant select, insert, update on player_ratings to authenticated;
+
+grant select on posts to anon;
+grant select, insert, update, delete on posts to authenticated;
+
+grant select on articles to anon;
+grant select, insert, delete on articles to authenticated;
+
+grant select on comments to anon;
+grant select, insert, delete on comments to authenticated;
+
+grant select on comment_likes to anon;
+grant select, insert, delete on comment_likes to authenticated;

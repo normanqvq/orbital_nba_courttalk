@@ -78,11 +78,12 @@ create index idx_comments_target on comments (target_type, target_id);
 create or replace function handle_new_user()
 returns trigger as $$
 begin
-    insert into profiles (id, username)
-    values (new.id, new.raw_user_meta_data ->> 'username');
+    insert into public.profiles (id, username)
+    values (new.id, coalesce(new.raw_user_meta_data ->> 'username', new.email))
+    on conflict (id) do nothing;
     return new;
 end;
-$$ language plpgsql security definer;
+$$ language plpgsql security definer set search_path to public;
 
 create trigger on_auth_user_created
     after insert on auth.users

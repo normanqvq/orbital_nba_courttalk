@@ -54,6 +54,7 @@ export function useAuth(){
             email, password, options: { data: { username } },
         })
         if (signup_err) {
+            console.error('Signup error:', signup_err)
             setError(signup_err.message)
             return { success: false }
         }
