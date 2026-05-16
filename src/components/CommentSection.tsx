@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useComments } from '../hooks/useComments'
 import { useAuth } from '../hooks/useAuth'
+import type { comments } from '../types'
 
 interface comment_sec{
     target_id : string
@@ -32,6 +33,8 @@ function CommentSection({target_id, target_type} : comment_sec){
 
     const [input, set_input] = useState("")
     const [show_success, set_show_success] = useState(false) //initially don't show
+    const [reply_to, set_reply_to] = useState<string | null>(null) // which comment we're replying to
+    const [reply_input, set_reply_input] = useState("")
 
     async function handle_submit(){
         if (input.trim() === '') return
@@ -45,11 +48,14 @@ function CommentSection({target_id, target_type} : comment_sec){
         }
     }
 
-    // find TOP COMMENT
+    // find TOP COMMENT (only top-level comments, not replies)
     let top_comment_id = ""
     let top_like_count = 0
 
     for (let i = 0; i < comment.length; i++){
+        if (comment[i].parent_id !== null) {
+            continue //skip
+        }
         let count = 0
         for (let j = 0; j < likes.length; j++){
             if (likes[j].comment_id === comment[i].id){
@@ -62,14 +68,58 @@ function CommentSection({target_id, target_type} : comment_sec){
         }
     }
     
-    const comment_list = []
-    for (let i = 0; i < comment.length; i++) {
+    const top_comments = []
+    const replies: { [key: string]: comments[] } = {} // parent_id -> its replies
+    // reply --> dictionary; key --> parentcomment's id; value --> array
 
-        // Compute like_count/ unlike_count
+    for (let i = 0; i < comment.length; i++) {
+        if (comment[i].parent_id === null) {
+            top_comments.push(comment[i])
+        } else {
+            const par_id = comment[i].parent_id as string // parents id
+            if (!replies[par_id]) {
+                replies[par_id] = []
+            }
+            replies[par_id].push(comment[i])
+        }
+    }
+
+    // handle reply submit
+    async function handle_reply(parent_id: string) {
+        if (reply_input.trim() === '') return
+
+        const result = await add_comment(reply_input, parent_id)
+        
+        if (result.success) {
+            set_reply_input("")
+            set_reply_to(null)
+        }
+    }
+
+    // check if a comment can be replied to (max 2 levels)
+    function can_reply(c: comments) {
+        if (c.parent_id === null) return true // top-level -> always can reply
+
+        // it's a reply -- check if its parent is top-level
+        for (let i = 0; i < comment.length; i++) {
+            if (comment[i].id === c.parent_id) {
+                if (comment[i].parent_id === null) {
+                    return true   // 2nd layer, can reply
+                } else {
+                    return false  // 3rd layer, cannot reply
+                }
+            }
+        }
+
+        return false
+    }
+
+    // render one comment card，reddit styled
+    function render_comment(c: comments, indent: boolean) {
         let like_count = 0
         let user_liked = false
-        for (let j = 0; j < likes.length; j++){
-            if (likes[j].comment_id === comment[i].id) {
+        for (let j = 0; j < likes.length; j++) {
+            if (likes[j].comment_id === c.id) {
                 like_count++
                 if (user && likes[j].user_id === user.id) {
                     user_liked = true
@@ -77,43 +127,96 @@ function CommentSection({target_id, target_type} : comment_sec){
             }
         }
 
+        return (
+            <div key = {c.id} className = {indent ? "py-3 flex gap-3 ml-10 border-l border-gray-700 pl-4" : "border-b border-gray-700 py-4 flex gap-3"}>
 
-        comment_list.push(
-            <div key = {comment[i].id} className = "border-b border-gray-700 py-4 flex gap-3">
-
-                <div className = 'w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white text-sm font-bold'>
-                    { comment[i].profiles?.username?.charAt(0).toUpperCase() || "?" } {/* ?.username --> profile null(stop) not null(get username) */}
+                <div className = {c.id === top_comment_id && top_like_count > 0
+                    ? "w-8 h-8 rounded-full bg-yellow-400/40 flex items-center justify-center text-white text-sm font-bold border border-yellow-500/60"
+                    : "w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white text-sm font-bold"
+                }> {/* TOP COMMENT special avatar */}
+                    {c.profiles?.username?.charAt(0).toUpperCase() || "?"}
                 </div>
 
                 <div className = "flex-1">
                     <div className = "flex justify-between">
                         <div className = "flex items-center gap-2">
-                            <span className = "text-gray-400 text-sm">{comment[i].profiles?.username}</span>
-                            {comment[i].id === top_comment_id && top_like_count > 0 && (
-                                <span className = "bg-yellow-900/50 text-yellow-400 text-xs px-2 py-0.5 rounded border border-yellow-400/50 font-bold">TOP COMMENT</span>
+                            <span className = "text-gray-400 text-sm">{c.profiles?.username}</span>
+                            {c.id === top_comment_id && top_like_count > 0 && (
+                                <span className = "bg-yellow-400/40 text-amber-600 text-xs px-2 py-0.5 rounded border border-yellow-500/60 font-bold">TOP COMMENT</span>
                             )}
                         </div>
-                        <span className = "text-gray-500 text-xs">{time_passed(comment[i].created_at)}</span>
+                        <span className = "text-gray-500 text-xs">{time_passed(c.created_at)}</span>
                     </div>
-                    <p className = "text-white mt-2">{comment[i].body}</p>
+                    <p className = "text-white mt-2">{c.body}</p>
 
                     <div className = "flex items-center mt-2">
                         <button
-                            onClick = {() => user_liked ? unlike_comment(comment[i].id) : like_comment(comment[i].id)}
+                            onClick = {() => {
+                                if (!user) return
+
+                                if (user_liked) {
+                                    unlike_comment(c.id)
+                                } else {
+                                    like_comment(c.id)
+                                }
+                            }}
                             className = {user_liked ? "text-orange-400 text-sm mr-4" : "text-gray-400 text-sm mr-4"}
                         >
                             👍 {like_count}
                         </button>
-                        {user && user.id === comment[i].user_id && (
-                            <button onClick = {() => del_comment(comment[i].id)} className = "text-red-400 text-sm">
+                        {user && can_reply(c) && (
+                            <button onClick = {() => { set_reply_to(c.id); set_reply_input("") }} className = "text-gray-400 text-sm mr-4">
+                                Reply
+                            </button>
+                        )}
+                        {user && user.id === c.user_id && (
+                            <button onClick = {() => del_comment(c.id)} className = "text-red-400 text-sm">
                                 Delete
-                            </button> 
-                        )} {/* alr login + self-send comment --> show Delete button */}
+                            </button>
+                        )}
                     </div>
+
+                    {/* reply input box */}
+                    {reply_to === c.id && (
+                        <div className = "mt-3">
+                            <textarea
+                                value = {reply_input}
+                                onChange = {(e) => set_reply_input(e.target.value)}
+                                placeholder = {`Reply to ${c.profiles?.username || "user"}...`}
+                                className = "w-full bg-gray-800 text-white p-2 rounded border border-gray-700 text-sm"
+                                rows = {2}
+                            />
+                            <div className = "flex gap-2 mt-1">
+                                <button onClick = {() => handle_reply(c.id)}
+                                    disabled = {reply_input.trim() === ""}
+                                    className = {reply_input.trim() === "" ? "bg-gray-600 text-gray-400 px-3 py-1 rounded text-sm" : "bg-orange-500 text-white px-3 py-1 rounded text-sm"}>
+                                    Reply
+                                </button>
+                                <button onClick = {() => set_reply_to(null)} className = "text-gray-400 text-sm px-3 py-1">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
-                
             </div>
         )
+    }
+
+    // nesting comments
+    const comment_list = []
+    for (let i = 0; i < top_comments.length; i++) {
+        comment_list.push(render_comment(top_comments[i], false))
+        
+        const sub = replies[top_comments[i].id] || []
+        for (let j = 0; j < sub.length; j++) {
+            comment_list.push(render_comment(sub[j], true)) // indent true ah
+            
+            const sub_2 = replies[sub[j].id] || []
+            for (let k = 0; k < sub_2.length; k++) {
+                comment_list.push(render_comment(sub_2[k], true))
+            }
+        }
     }
 
 
@@ -164,5 +267,7 @@ function CommentSection({target_id, target_type} : comment_sec){
     )
 }
 
-// duplicated layers reply
 export default CommentSection
+
+// Next Next version in M2/3 : Add avatar, if no avatar, then first letter+ orange bas
+// Next Next Next Version in M2/3: Modify avatar in TOP COMMENTS, if it has, add golden background behind itself.
