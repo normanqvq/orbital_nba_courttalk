@@ -29,6 +29,8 @@ function Navbar() {
     const item = nav_items[i]
     const Icon = item.Icon
     const is_active = location.pathname === item.to
+
+    // push items into top bar
     nav_links.push(
       <Link
         className = {is_active
