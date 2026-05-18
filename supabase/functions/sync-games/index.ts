@@ -2,24 +2,50 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
+interface balldontlie_api_datatype {
+    id: number
+    status: string
+    period: number
+    postponed: boolean
+    datetime: string
+    home_team: { full_name: string }
+    visitor_team: { full_name: string }
+    home_team_score: number
+    visitor_team_score: number
+}
 
 
-
-const supabase_url = Deno.env.get("SUPABASE_URL")!
+const supabase_url = Deno.env.get("SUPABASE_URL")! // Get enviro var in Deno style, add ! for ensuring
 const supabase_key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
 const balldontlie_key = Deno.env.get("BALLDONTLIE_API_KEY")!
 
 const supabase = createClient(supabase_url, supabase_key)
 
-function map_status(api_status: string) : string{
-    if (api_status === "Final") {
-        return "Finished"
-    } else if (api_status === "" || api_status === null){
-        return "Scheduled"
-    } else {
-        return "Living Now"
+function map_status(nba_game: balldontlie_api_datatype) : string{
+    if (nba_game.status === "Final") {
+        return "finished"
+    } 
+
+    if (nba_game.postponed) {
+        return "scheduled"
+    } // maybe delayed
+
+    if (nba_game.period > 0) {
+        return "live"
     }
 
+    if (nba_game.status === "1st Qtr" || nba_game.status === "2nd Qtr" || nba_game.status === "3rd Qtr" || nba_game.status === "4th Qtr"){
+        return "live"
+    }
+
+    const start = new Date(nba_game.datetime) // use new Date() to copy down datetime data in API
+    const now = new Date()
+
+    if (start > now) {
+        return "scheduled"
+    }
+    return "live"
+    // all status are status in balldontlie API
 }
 
 
@@ -36,7 +62,7 @@ function compute_time() {
 
             for (let j = 0; j < 10; j++){
                 date_str = date_str + target_day_str[j]
-            } // get first 10 chars
+            } // first 10 chars is required date，eg 2026-05-18
 
             dates.push(date_str)
         }
@@ -45,9 +71,54 @@ function compute_time() {
     }
 
 
-serve( async (_req) => {
+serve(async () => {
+    const dates = compute_time()
+
+    if (!balldontlie_key){
+        console.error("MISSING KEY!")
+        return new Response("Missing API Key", {status: 500})
+    }
+
+    const start_date = dates[0]
+    const end_date = dates[3]
+    const url = `https://api.balldontlie.io/v1/games?start_date=${start_date}&end_date=${end_date}`
     
+    const res = await fetch(url, {
+        headers: {
+            Authorization: balldontlie_key
+        }
+    })
 
+    if (!res.ok){
+        console.error("balldontlie API Error:", res.status)
+        return new Response("balldontlie API Error: ", {status: 500}) //Wrong
+    }
 
+    const a = await res.json()
+    const games = a.data
+
+    const rows = games.map((game: balldontlie_api_datatype) => {
+        return {
+            api_game_id: game.id,
+            home_team: game.home_team.full_name,
+            away_team: game.visitor_team.full_name,
+            home_score: game.home_team_score,
+            away_score: game.visitor_team_score,
+            status: map_status(game),
+            scheduled_at: game.datetime
+        }
+    })
+
+    const {error} = await supabase.from("games").upsert(rows, {onConflict : "api_game_id"})
+    // Only have to know errors or not 
+    if (error) {
+        console.error("upsert error:", error.message)
+        return new Response("Error: ", {status: 500})
+    }
+    
+    return new Response("OK")
     
 })
+
+// Next Version in M2/3: Add status " Postponed "
+// Next Nwxt version in M2/3: Add Regular and Playoff data in past several years，should add logics in different pages
