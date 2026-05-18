@@ -133,3 +133,6 @@ grant select, insert, delete on comments to authenticated;
 
 grant select on comment_likes to anon;
 grant select, insert, delete on comment_likes to authenticated;
+
+grant usage on schema public to service_role;
+grant select, insert, update on table public.games to service_role;
