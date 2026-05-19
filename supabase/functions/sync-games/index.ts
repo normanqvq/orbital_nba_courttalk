@@ -53,7 +53,7 @@ function compute_time() {
         const dates: string[] = []
         const today = new Date()
 
-        for (let i = 0; i < 4; i++){
+        for (let i = -2; i < 4; i++){
             const target_day = new Date(today)
             target_day.setUTCDate(today.getUTCDate() + i) //get 0th 1st 2nd 3rd days
             const target_day_str = target_day.toISOString()
@@ -80,7 +80,7 @@ serve(async () => {
     }
 
     const start_date = dates[0]
-    const end_date = dates[3]
+    const end_date = dates[5]
     const url = `https://api.balldontlie.io/v1/games?start_date=${start_date}&end_date=${end_date}`
     
     const res = await fetch(url, {
