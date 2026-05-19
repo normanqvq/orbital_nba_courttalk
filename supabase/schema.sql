@@ -11,6 +11,7 @@ create table profiles(
 
 create table games(
     id uuid primary key default gen_random_uuid(),
+    api_game_id int unique,
     home_team text not null,
     away_team text not null,
     home_score int,
