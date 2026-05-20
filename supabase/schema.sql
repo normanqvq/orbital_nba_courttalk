@@ -57,8 +57,8 @@ create table articles(
 create table comments(
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references profiles(id) on delete cascade,
-    target_type text not null check (target_type in ('game', 'post', 'article')),
-    target_id uuid not null, -- no FK here, 1 -> 3 different tables
+    target_type text not null check (target_type in ('game', 'post', 'article', 'player')),
+    target_id text not null, -- text：uuid or text can; 1 -> 4 different targets
     parent_id uuid references comments(id) on delete cascade, -- null = top-level, has value = reply
     body text not null,
     created_at timestamptz not null default now()
@@ -71,6 +71,42 @@ create table comment_likes(
     created_at timestamptz not null default now(),
     unique (user_id, comment_id) -- likes only 1 time
 );
+
+-- all key words like id are keywords in balldontlie api
+create table game_stats (
+    id          uuid primary key default gen_random_uuid(),
+    api_game_id int not null,        
+    player_id   int not null,        
+    player_name text not null,       
+    position    text,                -- "F", "G", "C"
+    jersey_num  text,                -- "23"
+    team_name   text not null,       
+    team_abbr   text not null,       
+    min         text,                -- detailed time: "32:14", null if DNP
+    pts         int not null default 0,
+    reb         int not null default 0,
+    ast         int not null default 0,
+    stl         int not null default 0,
+    blk         int not null default 0,
+    turnover    int not null default 0,
+    pf          int not null default 0,
+    plus_minus  int not null default 0,
+    fgm         int not null default 0,
+    fga         int not null default 0, -- total attempt
+    fg_pct      float,
+    fg3m        int not null default 0,
+    fg3a        int not null default 0,
+    fg3_pct     float,
+    ftm         int not null default 0,
+    fta         int not null default 0, -- free throws, large for sga
+    ft_pct      float,
+    oreb        int not null default 0,
+    dreb        int not null default 0,
+    created_at  timestamptz not null default now(),
+    unique (api_game_id, player_id)  -- only 1 row per player per game
+);
+
+create index idx_game_stats_api_game_id on game_stats (api_game_id);
 
 -- faster comments under one game/post/article
 create index idx_comments_target on comments (target_type, target_id);

@@ -98,6 +98,16 @@ using (
     or exists (select 1 from profiles where id = auth.uid() and is_admin = true)
 );
 
+-- only SERVICE_ROLE_KEY can write in
+alter table game_stats enable row level security;
+
+create policy "Anyone can read game stats"
+on game_stats for select
+using (true);
+
+grant select on game_stats to anon;
+grant select on game_stats to authenticated;
+
 -- Comment_likes: all people can select, login users could only insert/delete
 alter table comment_likes enable row level security;
 
@@ -136,3 +146,4 @@ grant select, insert, delete on comment_likes to authenticated;
 
 grant usage on schema public to service_role;
 grant select, insert, update on table public.games to service_role;
+grant select, insert, update on table public.game_stats to service_role; -- as updates in table,must use public.
