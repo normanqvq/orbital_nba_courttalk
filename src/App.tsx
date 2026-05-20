@@ -4,6 +4,7 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Profile from './pages/Profile'
+import Players from './pages/Players'
 import GameDetail from './pages/GameDetail'
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/scores/:gameId" element={<GameDetail />} />
+        <Route path="/players" element={<Players />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
