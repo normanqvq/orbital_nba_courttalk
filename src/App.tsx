@@ -6,6 +6,7 @@ import Signup from './pages/Signup'
 import Profile from './pages/Profile'
 import Players from './pages/Players'
 import GameDetail from './pages/GameDetail'
+import GameList from './pages/GameList'
 function App() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-court-black text-white">
@@ -18,6 +19,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/scores/:gameId" element={<GameDetail />} />
         <Route path="/players" element={<Players />} />
+        <Route path="/gameList" element={<GameList />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
