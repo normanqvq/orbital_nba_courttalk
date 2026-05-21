@@ -37,7 +37,7 @@ function GameDetail(){
 
 
 
-    function format_date(iso: string){ // change 2026-05-18T19:30:00Z --> May 18, 2026 · 7:30PM
+    function format_date(iso: string){ // change 2026-05-18T19:30:00Z --> May 18, 2026 · 7:30PM (USA Version)
         const d = new Date(iso)
         const date_str = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
         const time_str = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
