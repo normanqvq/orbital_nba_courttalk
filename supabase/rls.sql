@@ -138,7 +138,7 @@ grant select, insert, update, delete on posts to authenticated;
 grant select on articles to anon;
 grant select, insert, delete on articles to authenticated;
 
-grant select on comments to anon;
+grant select on comments to anon; -- solve probs: Permision denied by ...
 grant select, insert, delete on comments to authenticated;
 
 grant select on comment_likes to anon;
