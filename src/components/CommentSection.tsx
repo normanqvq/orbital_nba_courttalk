@@ -35,6 +35,7 @@ function CommentSection({target_id, target_type} : comment_sec){
     const [show_success, set_show_success] = useState(false) //initially don't show
     const [reply_to, set_reply_to] = useState<string | null>(null) // which comment we're replying to
     const [reply_input, set_reply_input] = useState("")
+    const [sort_mode, set_sort_mode] = useState<'top' | 'latest'>('latest')
 
     async function handle_submit(){
         if (input.trim() === '') return
@@ -114,8 +115,9 @@ function CommentSection({target_id, target_type} : comment_sec){
         return false
     }
 
-    // render one comment card，reddit styled
-    function render_comment(c: comments, indent: boolean) {
+
+    // reddit styled level: 0 = top, 1 = first reply, 2 = second reply
+    function render_comment(c: comments, level: number) {
         let like_count = 0
         let user_liked = false
         for (let j = 0; j < likes.length; j++) {
@@ -128,7 +130,7 @@ function CommentSection({target_id, target_type} : comment_sec){
         }
 
         return (
-            <div key = {c.id} className = {indent ? "py-3 flex gap-3 ml-10 border-l border-gray-700 pl-4" : "border-b border-gray-700 py-4 flex gap-3"}>
+            <div key = {c.id} className = {level === 0 ? "border-b border-gray-700 py-3 flex gap-3" : level === 1 ? "py-2 flex gap-3 ml-8 border-l-2 border-gray-600 pl-4" : "py-2 flex gap-3 ml-16 border-l-2 border-gray-600 pl-4"}>
 
                 <div className = {c.id === top_comment_id && top_like_count > 0
                     ? "w-8 h-8 rounded-full bg-yellow-400/40 flex items-center justify-center text-white text-sm font-bold border border-yellow-500/60"
@@ -142,12 +144,17 @@ function CommentSection({target_id, target_type} : comment_sec){
                         <div className = "flex items-center gap-2">
                             <span className = "text-gray-400 text-sm">{c.profiles?.username}</span>
                             {c.id === top_comment_id && top_like_count > 0 && (
-                                <span className = "bg-yellow-400/40 text-amber-600 text-xs px-2 py-0.5 rounded border border-yellow-500/60 font-bold">TOP COMMENT</span>
+                                <span className = "bg-yellow-600 text-white text-xs px-2 py-0.5 rounded border border-yellow-400 font-bold">TOP COMMENT</span>
                             )}
                         </div>
                         <span className = "text-gray-500 text-xs">{time_passed(c.created_at)}</span>
                     </div>
-                    <p className = "text-white mt-2">{c.body}</p>
+                    {level > 0 && c.parent_id && (
+                        <p className = "text-gray-500 text-xs mt-1">↳ replying to {
+                            comment.find(x => x.id === c.parent_id)?.profiles?.username || 'user'
+                        }</p>
+                    )}
+                    <p className = "text-white mt-2 whitespace-pre-wrap">{c.body}</p>
 
                     <div className = "flex items-center mt-2">
                         <button
@@ -203,18 +210,49 @@ function CommentSection({target_id, target_type} : comment_sec){
         )
     }
 
+    // sort top-level comments based on mode
+    if (sort_mode === 'top') {
+        top_comments.sort((a, b) => {
+            let a_likes = 0
+            let b_likes = 0
+            for (let j = 0; j < likes.length; j++) {
+                if (likes[j].comment_id === a.id) {
+                    a_likes++
+                }
+
+                if (likes[j].comment_id === b.id) {
+                    b_likes++
+                }
+
+            }
+            return b_likes - a_likes
+        })
+    } else {
+        top_comments.sort((a, b) => {
+            if (b.created_at > a.created_at) {
+                return 1
+            }
+
+            if (b.created_at < a.created_at) {
+                return -1
+            }
+
+            return 0
+        })
+    }
+
     // nesting comments
     const comment_list = []
     for (let i = 0; i < top_comments.length; i++) {
-        comment_list.push(render_comment(top_comments[i], false))
-        
+        comment_list.push(render_comment(top_comments[i], 0))
+
         const sub = replies[top_comments[i].id] || []
         for (let j = 0; j < sub.length; j++) {
-            comment_list.push(render_comment(sub[j], true)) // indent true ah
-            
+            comment_list.push(render_comment(sub[j], 1))
+
             const sub_2 = replies[sub[j].id] || []
             for (let k = 0; k < sub_2.length; k++) {
-                comment_list.push(render_comment(sub_2[k], true))
+                comment_list.push(render_comment(sub_2[k], 2))
             }
         }
     }
@@ -224,7 +262,7 @@ function CommentSection({target_id, target_type} : comment_sec){
     let input_area
     if (user) {
         input_area = (
-            <div className = "mb-6">
+            <div className = "mb-3">
                 <textarea
                     value = {input}
                     onChange = {(e) => set_input(e.target.value)}
@@ -262,7 +300,24 @@ function CommentSection({target_id, target_type} : comment_sec){
 
             {error && <p className = "text-red-400 mb-4">{error}</p>}
 
-            {comment_list}
+            <div className = "flex gap-2 mb-2">
+                <button
+                    className = {sort_mode === 'top' ? "px-3 py-1 text-sm rounded-full bg-green-600 text-white font-medium" : "px-3 py-1 text-sm rounded-full border border-green-600 text-green-400 font-medium"}
+                    onClick = {() => set_sort_mode('top')}
+                >
+                    TOP
+                </button>
+                <button
+                    className = {sort_mode === 'latest' ? "px-3 py-1 text-sm rounded-full bg-green-600 text-white font-medium" : "px-3 py-1 text-sm rounded-full border border-green-600 text-green-400 font-medium"}
+                    onClick = {() => set_sort_mode('latest')}
+                >
+                    LATEST
+                </button>
+            </div>
+
+            <div className = "max-h-88 overflow-y-auto">
+                {comment_list}
+            </div>
         </div>
     )
 }
