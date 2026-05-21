@@ -13,7 +13,7 @@ import {
 
 const nav_items = [
   { label: 'Home', to: '/', Icon: House },
-  { label: 'Scores', to: '/scores', Icon: Tv },
+  { label: 'GameList', to: '/gameList', Icon: Tv },
   { label: 'Teams', to: '/teams', Icon: Trophy },
   { label: 'Players', to: '/players', Icon: UsersRound },
   { label: 'Forum', to: '/forum', Icon: MessageSquare },
