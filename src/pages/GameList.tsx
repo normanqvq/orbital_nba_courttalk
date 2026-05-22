@@ -82,7 +82,7 @@ function GameCard({ game }: { game: games }) {
 
                     <TeamLine city={hometeam_info!.city} image={hometeam_info!.image} name={game.home_team} score={game.home_score!} />
 
-                    <TeamLine city={awayteam_info!.city} image={awayteam_info!.image} name={game.away_team} score={game.home_score!} />
+                    <TeamLine city={awayteam_info!.city} image={awayteam_info!.image} name={game.away_team} score={game.away_score!} />
 
                 </div>
 
