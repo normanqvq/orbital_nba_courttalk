@@ -1,16 +1,50 @@
-import type { GameStats } from "../data/gameData"
-import { mp, sortedDatesArray } from "../data/gameData"
 import { Link } from "react-router-dom"
+import { useGames } from "../hooks/useGames"
+import { TeamLogos } from "../data/teamLogo"
+import type { games } from "../types"
 
 export function GameList() {
+    const { games, loading, error } = useGames()
+
+    if (loading) {
+        return <div>Loading...</div>
+    }
+
+    if (error) {
+        return <div>Error: {error}</div>
+    }
+
+    function format_date(iso: string) {
+        const d = new Date(iso)
+        const date_str = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        const time_str = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+        return { date: date_str, time: time_str }
+    }
+
+    const games_in_dates: Record<string, games[]> = {}
+    for (let i = 0; i < games.length; i++) {
+        const game = games[i]
+        const { date } = format_date(game.scheduled_at)
+
+        if (!games_in_dates[date]) {
+            games_in_dates[date] = []
+        }
+        
+        games_in_dates[date].push(game)
+    }
+
+    const sorted_dates = Object.keys(games_in_dates).sort(
+        (a, b) => new Date(a).getTime() - new Date(b).getTime()
+    )
+
     return (
         <div className="flex flex-col items-center justify-center max-w-[1000px]
          bg-court-panel mx-auto gap-10 rounded-lg p-4 pt-[120px]">
-            {sortedDatesArray.map(date => (
+            {sorted_dates.map(date => (
                 <div key={date} className="flex flex-col items-left justify-center gap-5 w-full">
                     <p className="text-3xl font-bold text-white">{date}</p>
-                    {mp[date].map(game => (
-                        <GameCard key={game.teamHost + game.teamGuest} {...game} />
+                    {games_in_dates[date].map(game => (
+                        <GameCard key={game.id} game={game} />
                     ))}
                 </div>
             ))}
@@ -18,27 +52,39 @@ export function GameList() {
     )
 }
 
-function GameCard(game: GameStats) {
+function GameCard({ game }: { game: games }) {
+
+    function get_team(full_name: string) {
+        for (let i = 0; i < TeamLogos.length; i++) {
+            if (TeamLogos[i].team === full_name) {
+                return TeamLogos[i]
+            }
+        }
+    }
+
+    const d = new Date(game.scheduled_at)
+    const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+
+    const hometeam_info = get_team(game.home_team)
+    const awayteam_info = get_team(game.away_team)
+
     return (
-        <Link to={`/gameList/${game.teamHost}-${game.teamGuest}-${game.date}`} className="w-full">
+        <Link to={`/scores/${game.id}`} className="w-full">
             <div className="flex items-center justify-between w-full
             bg-court-panelSoft gap-6 rounded-lg p-4 hover:bg-orange-500 transition">
 
-        
                 <div className="flex flex-col items-center justify-center w-20 shrink-0">
                     <p className="text-sm text-zinc-400">Time</p>
-                    <p className="text-xl font-bold text-white">{game.time}</p>
+                    <p className="text-xl font-bold text-white">{time}</p>
                 </div>
 
-            
                 <div className="flex flex-col flex-1 gap-3">
-                    <TeamLine city={game.cityHost} image={game.imageHost} name={game.teamHost} score={game.scoreHost} />
 
-        
-                    <TeamLine city={game.cityGuest} image={game.imageGuest} name={game.teamGuest} score={game.scoreGuest}
-                    />
+                    <TeamLine city={hometeam_info!.city} image={hometeam_info!.image} name={game.home_team} score={game.home_score!} />
+
+                    <TeamLine city={awayteam_info!.city} image={awayteam_info!.image} name={game.away_team} score={game.home_score!} />
+
                 </div>
-            
 
                 <div className="flex flex-col items-center justify-center w-20 shrink-0">
                     <p className="text-sm text-zinc-400">Status</p>
@@ -55,7 +101,7 @@ type TeamLineProps = {
     city: string
     image: string
     name: string
-    score: number
+    score: number 
 }
 
 function TeamLine({ city, image, name, score }: TeamLineProps) {
