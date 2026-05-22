@@ -6,152 +6,152 @@ export type TeamLogo = {
 
 export const TeamLogos: TeamLogo[] = [
     {
-        team: "Lakers",
+        team: "Los Angeles Lakers",
         abbr: "LAL",
         image: "https://cdn.nba.com/logos/nba/1610612747/primary/L/logo.svg"
     },
     {
-        team: "Warriors",
+        team: "Golden State Warriors",
         abbr: "GSW",
         image: "https://cdn.nba.com/logos/nba/1610612744/primary/L/logo.svg"
     },
     {
-        team: "Bucks",
+        team: "Milwaukee Bucks",
         abbr: "MIL",
         image: "https://cdn.nba.com/logos/nba/1610612749/primary/L/logo.svg"
     },
     {
-        team: "Nets",
+        team: "Brooklyn Nets",
         abbr: "BKN",
         image: "https://cdn.nba.com/logos/nba/1610612751/primary/L/logo.svg"
     },
     {
-        team: "Celtics",
+        team: "Boston Celtics",
         abbr: "BOS",
         image: "https://cdn.nba.com/logos/nba/1610612738/primary/L/logo.svg"
     },
     {
-        team: "Heat",
+        team: "Miami Heat",
         abbr: "MIA",
         image: "https://cdn.nba.com/logos/nba/1610612748/primary/L/logo.svg"
     },
     {
-        team: "Clippers",
+        team: "Los Angeles Clippers",
         abbr: "LAC",
         image: "https://cdn.nba.com/logos/nba/1610612746/primary/L/logo.svg"
     },
     {
-        team: "Suns",
+        team: "Phoenix Suns",
         abbr: "PHX",
         image: "https://cdn.nba.com/logos/nba/1610612756/primary/L/logo.svg"
     },
     {
-        team: "Mavericks",
+        team: "Dallas Mavericks",
         abbr: "DAL",
         image: "https://cdn.nba.com/logos/nba/1610612742/primary/L/logo.svg"
     },
     {
-        team: "Kings",
+        team: "Sacramento Kings",
         abbr: "SAC",
         image: "https://cdn.nba.com/logos/nba/1610612758/primary/L/logo.svg"
     },
     {
-        team: "Knicks",
+        team: "New York Knicks",
         abbr: "NYK",
         image: "https://cdn.nba.com/logos/nba/1610612752/primary/L/logo.svg"
     },
     {
-        team: "76ers",
+        team: "Philadelphia 76ers",
         abbr: "PHI",
         image: "https://cdn.nba.com/logos/nba/1610612755/primary/L/logo.svg"
     },
     {
-        team: "Raptors",
+        team: "Toronto Raptors",
         abbr: "TOR",
         image: "https://cdn.nba.com/logos/nba/1610612761/primary/L/logo.svg"
     },
     {
-        team: "Hawks",
+        team: "Atlanta Hawks",
         abbr: "ATL",
         image: "https://cdn.nba.com/logos/nba/1610612737/primary/L/logo.svg"
     },
     {
-        team: "Hornets",
+        team: "Charlotte Hornets",
         abbr: "CHA",
         image: "https://cdn.nba.com/logos/nba/1610612766/primary/L/logo.svg"
     },
     {
-        team: "Magic",
+        team: "Orlando Magic",
         abbr: "ORL",
         image: "https://cdn.nba.com/logos/nba/1610612753/primary/L/logo.svg"
     },
     {
-        team: "Wizards",
+        team: "Washington Wizards",
         abbr: "WAS",
         image: "https://cdn.nba.com/logos/nba/1610612764/primary/L/logo.svg"
     },
     {
-        team: "Bulls",
+        team: "Chicago Bulls",
         abbr: "CHI",
         image: "https://cdn.nba.com/logos/nba/1610612741/primary/L/logo.svg"
     },
     {
-        team: "Cavaliers",
+        team: "Cleveland Cavaliers",
         abbr: "CLE",
         image: "https://cdn.nba.com/logos/nba/1610612739/primary/L/logo.svg"
     },
     {
-        team: "Pistons",
+        team: "Detroit Pistons",
         abbr: "DET",
         image: "https://cdn.nba.com/logos/nba/1610612765/primary/L/logo.svg"
     },
     {
-        team: "Pacers",
+        team: "Indiana Pacers",
         abbr: "IND",
         image: "https://cdn.nba.com/logos/nba/1610612754/primary/L/logo.svg"
     },
     {
-        team: "Rockets",
+        team: "Houston Rockets",
         abbr: "HOU",
         image: "https://cdn.nba.com/logos/nba/1610612745/primary/L/logo.svg"
     },
     {
-        team: "Grizzlies",
+        team: "Memphis Grizzlies",
         abbr: "MEM",
         image: "https://cdn.nba.com/logos/nba/1610612763/primary/L/logo.svg"
     },
     {
-        team: "Pelicans",
+        team: "New Orleans Pelicans",
         abbr: "NOP",
         image: "https://cdn.nba.com/logos/nba/1610612740/primary/L/logo.svg"
     },
     {
-        team: "Spurs",
+        team: "San Antonio Spurs",
         abbr: "SAS",
         image: "https://cdn.nba.com/logos/nba/1610612759/primary/L/logo.svg"
     },
     {
-        team: "Nuggets",
+        team: "Denver Nuggets",
         abbr: "DEN",
         image: "https://cdn.nba.com/logos/nba/1610612743/primary/L/logo.svg"
     },
     {
-        team: "Timberwolves",
+        team: "Minnesota Timberwolves",
         abbr: "MIN",
         image: "https://cdn.nba.com/logos/nba/1610612750/primary/L/logo.svg"
     },
     {
-        team: "Thunder",
+        team: "Oklahoma City Thunder",
         abbr: "OKC",
         image: "https://cdn.nba.com/logos/nba/1610612760/primary/L/logo.svg"
     },
     {
-        team: "Blazers",
+        team: "Portland Trail Blazers",
         abbr: "POR",
         image: "https://cdn.nba.com/logos/nba/1610612757/primary/L/logo.svg"
     },
     {
-        team: "Jazz",
+        team: "Utah Jazz",
         abbr: "UTA",
         image: "https://cdn.nba.com/logos/nba/1610612762/primary/L/logo.svg"
     }
