@@ -98,12 +98,20 @@ export function useComments(filter: target_filt){
             return {success: false}
         }
 
-        // push back other comments except for deleted one
+        // push back other comments except for deleted one + its replies
         const remain_com: comments[] = []
         for(let i = 0; i < comment.length; i++){
-            if (comment[i].id !== comment_id){
-                remain_com.push(comment[i])
+            if (comment[i].id === comment_id){
+                continue
             }
+
+
+            if (comment[i].parent_id === comment_id){
+                continue
+            }
+
+
+            remain_com.push(comment[i])
         }
         set_comment(remain_com)
 

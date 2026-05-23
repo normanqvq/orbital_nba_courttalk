@@ -10,6 +10,7 @@ export interface profiles{
 
 export interface games{
     id: string
+    api_game_id: number | null
     home_team: string
     away_team: string
     home_score: number | null
@@ -61,5 +62,37 @@ export interface comment_likes{
     id: string
     user_id: string
     comment_id: string
+    created_at: string
+}
+
+export interface game_stats{
+    id: string
+    api_game_id: number
+    player_id: number
+    player_name: string
+    position: string | null
+    jersey_num: string | null
+    team_name: string
+    team_abbr: string
+    min: string | null      // "32:14", null if DNP
+    pts: number
+    reb: number
+    ast: number
+    stl: number
+    blk: number
+    turnover: number
+    pf: number
+    plus_minus: number
+    fgm: number
+    fga: number
+    fg_pct: number | null // 0/0 --> no pct
+    fg3m: number
+    fg3a: number
+    fg3_pct: number | null
+    ftm: number
+    fta: number
+    ft_pct: number | null
+    oreb: number
+    dreb: number
     created_at: string
 }

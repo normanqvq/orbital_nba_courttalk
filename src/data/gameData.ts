@@ -87,6 +87,18 @@ export const AllGamesData: GameStats[]=[
         status: "Final",
         imageHost: "https://cdn.nba.com/logos/nba/1610612761/primary/L/logo.svg",
         imageGuest: "https://cdn.nba.com/logos/nba/1610612755/primary/L/logo.svg"
+    },{
+        date: "2026-05-19",
+        time: "8:30 PM",
+        teamHost: "Thunder",
+        teamGuest: "Spurs",
+        cityHost: "Oklahoma City",
+        cityGuest: "San Antonio",
+        scoreHost: 115,
+        scoreGuest: 122,
+        status: "Final",
+        imageHost: "https://cdn.nba.com/logos/nba/1610612760/primary/L/logo.svg",
+        imageGuest: "https://cdn.nba.com/logos/nba/1610612759/primary/L/logo.svg"
     }
 ]   
 

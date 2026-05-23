@@ -32,22 +32,22 @@ function Players() {
         <section className="relative rounded-b-[10px] bg-gradient-to-r from-court-panelSoft via-court-panel to-court-panelSoft lg:rounded-[10px]">
           <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[20%_80%]">
 
-            {/* 左侧 sidebar */}
+            {/* lhs sidebar */}
             <div className="min-h-screen border-r border-orange-400 bg-black/10 lg:min-h-full">
               <div className="p-1">
                 <SelectionMethodBar method={method} changeState={setMethod} />
               </div>
             </div>
 
-            {/* 右侧内容区 */}
+            {/* right hand side content */}
             <div className="flex flex-col min-h-screen bg-black/10 lg:min-h-full">
 
-              {/* 搜索栏置顶 */}
+              
               <div className="relative top-0 w-full border-b border-gray-700 bg-black/10 px-4 py-3">
                 <SearchBar />
               </div>
 
-              {/* 内容区 */}
+              
               <div className=" p-4">
                 <PlayerList players={PlayersData} method={method} />
               </div>
