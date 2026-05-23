@@ -248,7 +248,7 @@ function GameDetail(){
             
             <div className = "max-w-7xl mx-auto px-4 flex gap-6">
 
-                <div className = "w-[58%] min-w-0">
+                <div className = "w-[58%]">
 
                     <div className = "flex gap-2 mb-2">
                         <button
@@ -307,7 +307,7 @@ function GameDetail(){
                 </div>
 
                 <div className = "w-[40%] shrink-0">
-                    <div className = "sticky top-20 max-h-[calc(100vh-3rem)] overflow-y-auto bg-gray-900/50 border border-gray-700 rounded-2xl p-4">
+                    <div className = "sticky top-20 max-h-[80vh] overflow-y-auto bg-gray-900/50 border border-gray-700 rounded-2xl p-4">
                         <h3 className = "text-white font-semibold mb-4">Player Ratings</h3>
 
                         {active_players.length === 0 && (
