@@ -12,8 +12,8 @@ export function useRatings(game_id: string){
         async function fetch_ratings(){
             set_loading(true)
 
-            const query = supabase.from('player_ratings').select('*').eq('game_id', game_id)
-            const {data, error: fet_rat_err} = await query
+            const {data, error: fet_rat_err} = await supabase.from('player_ratings').select('*').eq('game_id', game_id)
+            
 
             if (fet_rat_err){
                 set_error(fet_rat_err.message)
@@ -97,7 +97,7 @@ export function useRatings(game_id: string){
             }
         }
 
-        // Newest --> Oldest
+        
         player_rats.sort((a, b) => {
             if (b.created_at > a.created_at) return 1  // sequence : b a
             if (b.created_at < a.created_at) return -1 // sequence : a b
@@ -124,16 +124,19 @@ export function useRatings(game_id: string){
         const my_rats: player_ratings[] = []
         for(let i = 0; i < ratings.length; i++){
             if(ratings[i].player_id === player_id && ratings[i].user_id === user_id){
-                // see myself rating given to specific player like KD
+                // see my rating given to specific player like KD
                 my_rats.push(ratings[i])
             }
         }
+
         if(my_rats.length === 0) return 0
+
         my_rats.sort((a, b) => {
             if (b.created_at > a.created_at) return 1
             if (a.created_at > b.created_at) return -1
             return 0
         })
+
         return my_rats[0].score //if didn't score
     }
 
