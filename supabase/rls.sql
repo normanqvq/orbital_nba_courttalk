@@ -123,6 +123,39 @@ create policy "Users can delete own like"
 on comment_likes for delete
 using (auth.uid() = user_id);
 
+-- Anyone can read, owner/admin can delete for all -> the others cannot see
+alter table chat_msg enable row level security;
+
+create policy "Anyone can read chat messages"
+on chat_msg for select
+using (true);
+
+create policy "Users can insert own chat message"
+on chat_msg for insert
+with check (auth.uid() = user_id);
+
+create policy "Owner or admin can soft-delete chat message"
+on chat_msg for update
+using (
+    auth.uid() = user_id
+    or exists (select 1 from profiles where id = auth.uid() and is_admin = true)
+);
+
+-- chat_msg_hides: used for "Delete for myself"
+alter table chat_msg_hides enable row level security;
+
+create policy "Users can read own hides"
+on chat_msg_hides for select
+using (auth.uid() = user_id);
+
+create policy "Users can insert own hide"
+on chat_msg_hides for insert
+with check (auth.uid() = user_id);
+
+create policy "Users can delete own hide"
+on chat_msg_hides for delete
+using (auth.uid() = user_id);
+
 grant select on profiles to anon;
 grant select, insert, update on profiles to authenticated;
 
@@ -143,6 +176,11 @@ grant select, insert, delete on comments to authenticated;
 
 grant select on comment_likes to anon;
 grant select, insert, delete on comment_likes to authenticated;
+
+grant select on chat_msg to anon;
+grant select, insert, update on chat_msg to authenticated;
+
+grant select, insert, delete on chat_msg_hides to authenticated;
 
 grant usage on schema public to service_role;
 grant select, insert, update on table public.games to service_role;

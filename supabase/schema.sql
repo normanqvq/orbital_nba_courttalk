@@ -74,39 +74,57 @@ create table comment_likes(
 
 -- all key words like id are keywords in balldontlie api
 create table game_stats (
-    id          uuid primary key default gen_random_uuid(),
+    id uuid primary key default gen_random_uuid(),
     api_game_id int not null,        
-    player_id   int not null,        
+    player_id int not null,        
     player_name text not null,       
-    position    text,                -- "F", "G", "C"
-    jersey_num  text,                -- "23"
-    team_name   text not null,       
-    team_abbr   text not null,       
-    min         text,                -- detailed time: "32:14", null if DNP
-    pts         int not null default 0,
-    reb         int not null default 0,
-    ast         int not null default 0,
-    stl         int not null default 0,
-    blk         int not null default 0,
-    turnover    int not null default 0,
-    pf          int not null default 0,
-    plus_minus  int not null default 0,
-    fgm         int not null default 0,
-    fga         int not null default 0, -- total attempt
-    fg_pct      float,
-    fg3m        int not null default 0,
-    fg3a        int not null default 0,
-    fg3_pct     float,
-    ftm         int not null default 0,
-    fta         int not null default 0, -- free throws, large for sga
-    ft_pct      float,
-    oreb        int not null default 0,
-    dreb        int not null default 0,
-    created_at  timestamptz not null default now(),
+    position text,                -- "F", "G", "C"
+    jersey_num text,                -- "23"
+    team_name text not null,       
+    team_abbr text not null,       
+    min text,                -- detailed time: "32:14", null if DNP
+    pts int not null default 0,
+    reb int not null default 0,
+    ast int not null default 0,
+    stl int not null default 0,
+    blk int not null default 0,
+    turnover int not null default 0,
+    pf int not null default 0,
+    plus_minus int not null default 0,
+    fgm int not null default 0,
+    fga int not null default 0, -- total attempt
+    fg_pct float,
+    fg3m int not null default 0,
+    fg3a int not null default 0,
+    fg3_pct float,
+    ftm int not null default 0,
+    fta int not null default 0, -- free throws, large for sga
+    ft_pct float,
+    oreb int not null default 0,
+    dreb int not null default 0,
+    created_at timestamptz not null default now(),
     unique (api_game_id, player_id)  -- only 1 row per player per game
 );
 
 create index idx_game_stats_api_game_id on game_stats (api_game_id);
+
+-- Discussion Page
+
+create table chat_msg (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references auth.users(id) on delete cascade,
+    team_abbr text not null,
+    body text not null,
+    deleted_at timestamptz,
+    created_at timestamptz not null default now()
+);
+
+create table chat_msg_hides (
+    user_id uuid not null references auth.users(id) on delete cascade,
+    msg_id uuid not null references chat_msg(id) on delete cascade,
+    created_at timestamptz not null default now(),
+    primary key (user_id, msg_id)
+);
 
 -- faster comments under one game/post/article
 create index idx_comments_target on comments (target_type, target_id);
