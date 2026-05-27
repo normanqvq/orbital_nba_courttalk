@@ -284,7 +284,7 @@ The project also includes helper functions such as format_date, status_color, an
 
    > **Note: This is a true screenshot in the project, but not a design sketch.**
 
-![Game Detail Page](public/images_in_readme/gamedetail_page.png)
+![Game Detail Page](public/images_in_readme/game_detail_m1.png)
 
 ---
 
