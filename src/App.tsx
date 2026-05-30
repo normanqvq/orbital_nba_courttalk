@@ -7,6 +7,10 @@ import Profile from './pages/Profile'
 import Players from './pages/Players'
 import GameDetail from './pages/GameDetail'
 import GameList from './pages/GameList'
+import Forum from './pages/Forum'
+import SamplePostDetail from './pages/SamplePostDetail'
+
+
 function App() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-court-black text-white">
@@ -20,10 +24,15 @@ function App() {
         <Route path="/scores/:gameId" element={<GameDetail />} />
         <Route path="/players" element={<Players />} />
         <Route path="/gameList" element={<GameList />} />
+        <Route path="/forum" element={<Forum />} />
+        <Route path="/forum/:postId" element={<SamplePostDetail />} />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
   )
 }
+
+
 
 export default App

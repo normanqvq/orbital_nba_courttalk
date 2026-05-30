@@ -19,13 +19,15 @@ export function useGames(filter?: game_filter){
 
             let query = supabase.from('games').select('*').order('scheduled_at',{ ascending: false })
 
+            // Not used yet: this is prepared for feature of searching games by status.
             if(filter?.status){
                 query = query.eq('status', filter.status)
             }
 
+            // Not used yet: this is used for personal recommend in M3/Searching games by team name.
             if(filter?.team){
                 query = query.or(`home_team.eq.${filter.team},away_team.eq.${filter.team}`)
-            } //use or, js satisfy 1 con，e.g. home_team/away_team = LAL OK!
+            } 
 
             const {data, error: fetch_err} = await query
             if(fetch_err){
