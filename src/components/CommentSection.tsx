@@ -151,7 +151,16 @@ function CommentSection({target_id, target_type} : comment_sec){
                     </div>
                     {level > 0 && c.parent_id && (
                         <p className = "text-gray-500 text-xs mt-1">↳ replying to {
-                            comment.find(x => x.id === c.parent_id)?.profiles?.username || 'user'
+                            (() => {
+                                let par_name = ''
+                                for (let k = 0; k < comment.length; k++) {
+                                    if (comment[k].id === c.parent_id) {
+                                        par_name = comment[k].profiles!.username
+                                        break
+                                    }
+                                }
+                                return par_name
+                            })()
                         }</p>
                     )}
                     <p className = "text-white mt-2 whitespace-pre-wrap">{c.body}</p>
@@ -325,4 +334,3 @@ function CommentSection({target_id, target_type} : comment_sec){
 export default CommentSection
 
 // Next Next version in M2/3 : Add avatar, if no avatar, then first letter+ orange bas
-// Next Next Next Version in M2/3: Modify avatar in TOP COMMENTS, if it has, add golden background behind itself.
