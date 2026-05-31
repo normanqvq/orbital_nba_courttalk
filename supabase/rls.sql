@@ -47,6 +47,7 @@ on player_ratings for update
 using (auth.uid() = user_id);
 
 -- posts: public read, logged-in users can post, author/admin can delete
+-- posts: public read, logged-in users can post, author/admin can delete
 alter table posts enable row level security;
 
 create policy "Anyone can read posts"
@@ -55,14 +56,17 @@ using (true);
 
 create policy "Users can insert own post"
 on posts for insert
-with check (auth.uid() = user_id);
+with check (auth.uid() = author_id);
 
 create policy "Authors or admins can delete posts"
 on posts for delete
 using (
-    auth.uid() = user_id
+    auth.uid() = author_id
     or exists (select 1 from profiles where id = auth.uid() and is_admin = true)
 );
+
+grant select on posts to anon;
+grant select, insert, update, delete on posts to authenticated;
 
 -- Articles: Admin can release/delete, anyone can read
 -- DONT FORGET write select 1 from profiles!!
