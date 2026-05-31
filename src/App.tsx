@@ -8,9 +8,9 @@ import Players from './pages/Players'
 import GameDetail from './pages/GameDetail'
 import GameList from './pages/GameList'
 import Forum from './pages/Forum'
-import SamplePostDetail from './pages/SamplePostDetail'
 import ChatRoom from './pages/ChatRoom'
 
+import SamplePostDetail from './pages/PostDetail'
 
 
 function App() {
