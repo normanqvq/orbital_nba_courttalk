@@ -4,7 +4,6 @@ import { useState } from "react"
 import { ThumbsUp, MessageCircle, Share2, ArrowLeft } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 import CommentSection from "../components/CommentSection"
-import { usePosts } from "../hooks/usePosts"
 import { usePost } from "../hooks/usePostDetail"
 
 const baseStyle = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-lg font-medium tracking-wide transition"

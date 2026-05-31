@@ -35,7 +35,7 @@ export function usePost(postId: string | undefined) {
                 
 
 
-            catch(err) {
+            catch {
                 set_error("An unexpected error occurred.")
                 set_post(null)
             }
