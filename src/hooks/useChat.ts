@@ -56,7 +56,7 @@ export function useChat(team_abbr: string){
             set_online_count(Object.keys(state).length)
         })
 
-        channel.subscribe(async (status: unknown) => {
+        channel.subscribe(async (status) => {
             if (status === 'SUBSCRIBED' && user) {
                 await channel.track({user_id: user.id})
             }
@@ -105,13 +105,14 @@ export function useChat(team_abbr: string){
         }
 
         const new_msg: chat_msg[] = []
-        
+
         for (let i = 0; i < msg.length; i++) {
             if (msg[i].id !== msg_id) {
                 new_msg.push(msg[i])
             }
-}
-set_msg(new_msg)
+        }
+
+        set_msg(new_msg)
 
 
     }
