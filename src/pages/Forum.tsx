@@ -3,17 +3,18 @@
 import { useState } from "react"
 import { PenSquare, TrendingUp, Filter, Clock, MessageCircle, Eye, ThumbsUp, Pin } from "lucide-react"
 import { Link } from "react-router-dom"
-import { postData } from "../data/postData"
-import type { Post } from "../data/postData"
-import type { CategoryId } from "../data/postData"
+
+
+import type { posts } from "../types"
+import { usePosts } from "../hooks/usePosts"
+
 
 
 
 type SortOption = "hot" | "new" | "most-liked"
 
-
-
-
+type CategoryId = "home-team" | "all" | "hot-matches" | "hot-events" | "off-court"
+const home_team = "PHI" 
 const Categories = [
   {
     id: "home-team",
@@ -72,28 +73,8 @@ const activeStyle  = "bg-white/10 text-orange-400 ring-1 ring-white/20"
 const inactiveStyle = "text-white/40 hover:bg-white/5 hover:text-white/70"
 
 
-function parseTimeAgo(timeAgo: string) {
-  const match = timeAgo.match(/(\d+)\s*(min|hr|day)s?\s*ago/i)
-  if (!match) return 0
 
-  const value = Number(match[1])
-  const unit = match[2].toLowerCase()
 
-  if (unit === "min") return value
-  if (unit === "hr") return value * 60
-  if (unit === "day") return value * 60 * 24
-
-  return 0
-}
-
-function sortPosts({ posts, sort }: { posts: Post[]; sort: SortOption }) {
-  return [...posts].sort((a, b) => {
-    if (sort === "hot") return (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || b.comments - a.comments
-    if (sort === "most-liked") return b.likes - a.likes
-    if (sort === "new") return parseTimeAgo(a.timeAgo) - parseTimeAgo(b.timeAgo)
-    return 0
-  })
-}
 
 
 function CategoryCards({ category, changeCategory }: { category: CategoryId; changeCategory: (id: CategoryId) => void }) {
@@ -160,37 +141,39 @@ function CategoryCards({ category, changeCategory }: { category: CategoryId; cha
 
 
 
-function PostCard({ post }: { post: Post }) {
+function PostCard({ post }: { post: posts }) {
   return (
     <Link to={`/forum/${post.id}`}>
       <div className="flex gap-4 bg-court-panelSoft rounded-lg p-4 hover:bg-white/5 transition-colors">
 
         <div
           className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black text-white"
-          style={{ background: post.avatarColor }}
+          style={{ background: post.avatar_color }}
         >
-          {post.initials}
+          {post.author_initials}
         </div>
 
         
-        <div className="max-w-40 flex-1 bg-orange-500/10 rounded-lg p-3"> 
-         {/* should be the main picture of the article */}
-        </div>
+        <img
+          src={post.image_url}
+          alt={post.title}
+          className="h-20 w-20 rounded-lg object-cover shrink-0"
+        />
 
         <div className="min-w-0 flex-1">
 
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
             <span className={`${baseStyle} py-0.5 px-2 text-[10px] rounded-full text-white/60 ${activeStyle}`}>
-              {post.contentType === "post" ? "Post" : "Article"}
+              {"post"}
             </span>
             
           
-            {post.hot && (
+            {post.is_hot && (
               <span className={`${baseStyle} py-0.5 px-2 text-[10px] rounded-full text-orange-400 ${activeStyle}`}>
                 <TrendingUp className="h-2.5 w-2.5" /> Hot Discussion
               </span>
             )}
-            {post.pinned && (
+            {post.is_pinned && (
               <span className={`${baseStyle} py-0.5 px-2 text-[10px] rounded-full text-white/60 ${activeStyle}`}>
                 <Pin className="h-2.5 w-2.5" /> Pinned
               </span>
@@ -202,15 +185,15 @@ function PostCard({ post }: { post: Post }) {
           </h3>
 
           <p className="mb-3 text-xs text-white/40 leading-relaxed line-clamp-2">
-            {post.excerpt}
+            {post.body}
           </p>
 
           <div className="flex flex-wrap items-center gap-4 text-xs text-white/40">
-            <span className="font-semibold text-white/70">{post.author}</span>
-            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {post.timeAgo}</span>
-            <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" /> {post.comments}</span>
-            <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {post.views}</span>
-            <span className="flex items-center gap-1"><ThumbsUp className="h-3.5 w-3.5" /> {post.likes}</span>
+            <span className="font-semibold text-white/70">{post.author_name}</span>
+            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {post.created_time}</span>
+            <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" /> {post.num_of_comments}</span>
+            <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {post.num_of_views}</span>
+            <span className="flex items-center gap-1"><ThumbsUp className="h-3.5 w-3.5" /> {post.num_of_likes}</span>
           </div>
 
         </div>
@@ -219,11 +202,34 @@ function PostCard({ post }: { post: Post }) {
   )
 }
 
-function PostList({ posts, sort }: { posts: Post[]; sort: SortOption }) {
-  const sorted = sortPosts({ posts, sort })
+function PostList({ posts , category, sort }: { posts: posts[]; category: CategoryId ; sort: SortOption }) {
+  const visiblePosts = posts.filter(post => {
+    if (category === "all") return true
+    if(category === "home-team"){
+      return post.team_tags?.includes(home_team) ?? false
+    }
+    return post.topics?.includes(category) ?? false
+  })
+
+  const sortedPosts = [...visiblePosts].sort((a, b) => {
+
+    if (sort === "hot") {
+      if(a.is_hot === b.is_hot){
+        return (b.num_of_likes + b.num_of_comments) - (a.num_of_likes + a.num_of_comments)
+      }
+      return (b.is_hot ? 1 : 0) - (a.is_hot ? 1 : 0)
+    } else if (sort === "new") {
+      return new Date(b.created_time).getTime() - new Date(a.created_time).getTime()
+    } else if (sort === "most-liked") {
+      return b.num_of_likes - a.num_of_likes
+    }
+    return 0
+  })
   return (
+
     <div className="flex flex-col gap-1 h-[800px] overflow-y-auto">
-      {sorted.map(post => (
+      
+      {sortedPosts.map(post => (
         <PostCard key={post.id} post={post} />
       ))}
     </div>
@@ -256,17 +262,42 @@ function TrendingPanel() {
 
 
 function ForumPage() {
+
+  const { posts, loading, error } = usePosts()
   const [category, setCategory] = useState<CategoryId>("all")
   const [sort, setSort] = useState<SortOption>("hot")
 
   const [contentFilter, setContentFilter] = useState<"post" | "article" | "both">("both")
+  
+  if (loading) {
+    return <main className="min-h-screen bg-black pt-[120px] px-6 text-white">Loading...</main>
+  }
+  
+  if (error) {
+    return <main className="min-h-screen bg-black pt-[120px] px-6 text-red-400">Error: {error}</main>
+  }
 
-  const visiblePosts = postData.filter(p => {
-    const categoryMatch = category === "all" || p.category === category
-    const contentMatch = contentFilter === "both" || p.contentType === contentFilter
-    return categoryMatch && contentMatch
 
-  })
+
+
+  function format_date(iso: string) {
+        const d = new Date(iso)
+        const date_str = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        const time_str = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+        return { date: date_str, time: time_str }
+    }
+
+    const posts_in_dates: Record<string, posts[]> = {}
+    for (let i = 0; i < posts.length; i++) {
+        const post = posts[i]
+        const { date } = format_date(post.created_time)
+
+        if (!posts_in_dates[date]) {
+            posts_in_dates[date] = []
+        }
+        
+        posts_in_dates[date].push(post)
+    }
 
   return (
     <main className="min-h-[295px] bg-black pt-[100px]">
@@ -331,10 +362,10 @@ function ForumPage() {
                           <option value="article">Articles Only</option>
 
                         </select>
-                  <span className="ml-auto text-xs text-white/40">{visiblePosts.length} posts</span>
+                  <span className="ml-auto text-xs text-white/40">{posts.length} posts</span>
                 </div>
 
-                <PostList posts={visiblePosts} sort={sort} />
+                <PostList posts={posts} category={category} sort={sort} />
               </div>
 
         

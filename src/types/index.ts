@@ -22,12 +22,26 @@ export interface games{
 
 export interface posts{
     id: string
-    user_id: string
-    team_id: string
+    author_id: string
+    author_name: string
+    author_initials: string
+    avatar_color: string
+    author_type: "user" | "admin"
+    image_url: string
     title: string
     body: string
-    created_at: string
+    created_time: string
+    topics: string[] | null
+    team_tags: string[] | null
+    num_of_comments: number
+    num_of_views: number
+    num_of_likes: number
+    num_of_shares: number
+    is_pinned: boolean
+    is_hot: boolean
+
 }
+
 
 export interface articles{
     id: string
