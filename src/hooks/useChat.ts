@@ -14,7 +14,6 @@ export function useChat(team_abbr: string){
 
     useEffect (() => {
         async function fetch_msg(){
-            set_loading(true)
 
             const hidden_id: string[] = []
             if (user) {
@@ -86,7 +85,7 @@ export function useChat(team_abbr: string){
         }
     }
 
-    async function delete_for_all(msg_id: string, created_at: string){
+    async function del_for_all(msg_id: string, created_at: string){
         if (!user) {
             return
         }
@@ -104,6 +103,16 @@ export function useChat(team_abbr: string){
             set_loading(false)
             return
         }
+
+        const new_msg: chat_msg[] = []
+        
+        for (let i = 0; i < msg.length; i++) {
+            if (msg[i].id !== msg_id) {
+                new_msg.push(msg[i])
+            }
+}
+set_msg(new_msg)
+
 
     }
 
@@ -128,5 +137,5 @@ export function useChat(team_abbr: string){
         set_msg(new_msg)
 
     }
-    return { msg, online_count, loading, error, send_msg, delete_for_all, del_for_me }
+    return { msg, online_count, loading, error, send_msg, del_for_all, del_for_me }
 }

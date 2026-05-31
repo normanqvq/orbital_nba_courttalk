@@ -9,6 +9,8 @@ import GameDetail from './pages/GameDetail'
 import GameList from './pages/GameList'
 import Forum from './pages/Forum'
 import SamplePostDetail from './pages/SamplePostDetail'
+import ChatRoom from './pages/ChatRoom'
+
 
 
 function App() {
@@ -26,6 +28,7 @@ function App() {
         <Route path="/gameList" element={<GameList />} />
         <Route path="/forum" element={<Forum />} />
         <Route path="/forum/:postId" element={<SamplePostDetail />} />
+        <Route path="/chat/:teamAbbr" element={<ChatRoom />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
