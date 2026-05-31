@@ -52,7 +52,7 @@ function ChatRoom(){
         
         if (myself) {
             msg_lst.push(
-                <div key = {m.id} className = "flex items-start gap-3 justify-end pl-20 pr-50">
+                <div key = {m.id} className = "flex items-start gap-3 justify-end pl-20 pr-52">
                     <div>
                         
                         <div className = "flex items-center gap-2 mb-1">
@@ -98,7 +98,7 @@ function ChatRoom(){
 
         } else {
             msg_lst.push(
-                <div key = {m.id} className = "flex items-start gap-3 pr-20 pl-50">
+                <div key = {m.id} className = "flex items-start gap-3 pr-20 pl-52">
 
                     
                     <div className = "w-9 h-9 rounded-full bg-gray-600 flex items-center justify-center text-white text-sm font-bold shrink-0">
@@ -194,3 +194,5 @@ function ChatRoom(){
 }
 
 export default ChatRoom
+
+// Next Version: Add real avatar
