@@ -110,3 +110,19 @@ export interface game_stats{
     dreb: number
     created_at: string
 }
+
+export interface chat_msg{
+    id: string
+    user_id: string
+    team_abbr: string
+    body: string
+    deleted_at: string | null
+    created_at: string
+    profiles: { username: string } | null
+}
+
+export interface chat_msg_hide{
+    user_id: string
+    msg_id: string
+    created_at: string
+}
