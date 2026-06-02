@@ -186,6 +186,16 @@ grant select, insert, update on chat_msg to authenticated;
 
 grant select, insert, delete on chat_msg_hides to authenticated;
 
+-- avatars bucket: public, users can only write their own files
+
+create policy "Users can upload own files"
+on storage.objects for insert
+with check (bucket_id = 'avatars' and auth.uid()::text = (storage.foldername(name))[1]);
+
+create policy "Users can update own files"
+on storage.objects for update
+using (bucket_id = 'avatars' and auth.uid()::text = (storage.foldername(name))[1]);
+
 grant usage on schema public to service_role;
 grant select, insert, update on table public.games to service_role;
 grant select, insert, update on table public.game_stats to service_role; -- as updates in table,must use public.
