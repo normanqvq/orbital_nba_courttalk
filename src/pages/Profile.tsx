@@ -4,7 +4,8 @@ import { useAuth } from '../hooks/useAuth'
 import supabase from '../lib/supabase'
 import { teams } from '../lib/constants'
 import type { posts } from '../types'
-import logo from '../assets/courttalk-icon.svg'
+
+import { Pencil, Calendar, Star, MessagesSquare, FileText, X, Upload, Pin } from 'lucide-react'
 
 // rating row with the joined game info from supabase
 interface rt_in_game {
@@ -257,93 +258,66 @@ function Profile(){
     }
 
     return(
-        <div className = "min-h-screen flex items-center justify-center px-4">
-            <div className = "w-full max-w-md bg-gray-900 border border-gray-700 rounded-2xl shadow-lg overflow-hidden">
-                <div className = "h-1 bg-gradient-to-r from-orange-500 to-orange-400"></div>
+        <div className = "min-h-screen bg-gray-950 pb-10">
+            <div className = "max-w-3xl mx-auto">
 
-                <div className = "p-8">
-                    <div className = "flex items-center gap-2 mb-6">
-                        <img src = {logo} alt = "CourtTalk" className = "w-9 h-9" />
-                        <span className = "text-white text-lg font-semibold">
-                            Court<span className = "text-orange-400">Talk</span>
+                {/* Can choose banner in default && Upload by self */}
+                {banner_url ? (
+                    <div className = "h-48 bg-cover bg-center rounded-b-xl"
+                        style = {{ backgroundImage: `url(${banner_url})` }} />
+                ) : (
+                    <div className = {`h-48 bg-linear-to-r ${banner_presets[banner_color].css} rounded-b-xl`} />
+                )} {/* Ternary used */}
+
+                {/* Avatar + Simple Introduction */}
+                <div className='px-6 pb-4'>
+                    <div className='flex justify-between items-end -mt-12'>
+
+                        {/* Avatar : upload photo || default 1st letter */}
+                        <div className = "w-24 h-24 rounded-full border-4 border-gray-950 bg-gray-700 flex items-center justify-center overflow-hidden">
+                            {avatar_url ? (
+                                <img src = {avatar_url} className = "w-full h-full object-cover" />
+                            ) : (
+                                <span className = "text-white text-3xl font-bold">
+                                    {username ? username[0].toUpperCase() : '?'}
+                                </span>
+                            )}
+                        </div>
+
+                        {/* Edit Button */}
+                        <button className='flex items-center gap-2 border border-gray-600 text-white px-4 py-2 rounded-lg text-sm hover:border-orange-500'
+                            onClick = {() => {
+                                set_edit_username(username)
+                                set_edit_team1(favor_team1)
+                                set_edit_team2(favor_team2)
+                                set_edit_banner_color(banner_color)
+                                set_show_modal(true)
+                            }}>
+                            <Pencil size = {14}/>
+                            Edit Profile
+                        </button>
+                    </div>
+
+                    {/* User Info under Avatar */}
+                    <h1 className = "text-2xl text-white font-bold mt-3">{username}</h1>
+                    <p className = "text-gray-400 text-sm">{user.email}</p>
+                    <div className = "flex items-center gap-3 text-gray-400 text-sm mt-2">
+
+                        <span className='flex items-center gap-1'>
+                            <Calendar size = {14}/>
+                            Joined for {joined_days} days
                         </span>
+
+                        {favor_team1 && <span>● {teams[favor_team1 as keyof typeof teams]?.name}</span>}
+                        {favor_team2 && <span>● {teams[favor_team2 as keyof typeof teams]?.name}</span>}
                     </div>
 
-                    <p className = "text-orange-400 text-xs font-semibold tracking-widest uppercase mb-1">Your Profile</p>
-                    <h1 className = "text-2xl text-white font-bold">{username}</h1>
-                    <p className = "text-gray-400 text-sm mt-1">{user.email}</p>
-
-                    <hr className = "border-gray-700 my-6" />
-
-                    <div>
-                        <div>
-                            <label className = "text-gray-300 text-sm mb-1 block">Favorite Team 1</label>
-                            <select
-                                className = "w-full bg-gray-800 border border-gray-600 text-white p-3 rounded-lg focus:border-orange-500 focus:outline-none"
-                                value = {favor_team1}
-                                onChange = {e => {
-                                    const new_team = e.target.value
-                                    if (new_team !== '' && new_team === favor_team2){
-                                        set_msg('Failed! Two teams cannot be same!')
-                                        return
-                                    } else {
-                                        set_favor_team1(e.target.value)
-                                        save_team('favorite_team1', e.target.value)
-                                    } 
-                                    }
-                                }
-                            >
-                                <option value = "">-- Select --</option>
-                                {team_choices}
-                            </select>
-                        </div>
-
-                        {/* favorite team 2 dropdown */}
-                        <div>
-                            <label className = "text-gray-300 text-sm mb-1 block">Favorite Team 2</label>
-                            <select
-                                className = "w-full bg-gray-800 border border-gray-600 text-white p-3 rounded-lg focus:border-orange-500 focus:outline-none"
-                                value = {favor_team2}
-                                onChange = {e => {
-                                    const new_team = e.target.value
-                                    if (new_team !== '' && new_team === favor_team1){
-                                        set_msg('Failed! Two teams cannot be same!')
-                                        return
-                                    } else {
-                                        set_favor_team2(e.target.value)
-                                        save_team('favorite_team2', e.target.value)
-                                    }
-                                }}
-                            >
-                                <option value = "">-- Select --</option>
-                                {team_choices}
-                            </select>
-                        </div>
-
-                        {msg && (
-                            <p className = {msg.startsWith('Failed') ? "text-red-400 text-sm" : "text-green-400 text-sm"}>
-                                {msg} {/* use start of info to find whether failed */}
-                            </p>
-                        )}
-
-                    </div>
-
-                    <hr className = "border-gray-700 my-6" />
-
-                    <button
-                        className = "w-full text-gray-400 hover:text-red-400 text-sm py-2"
-                        onClick = {logout}
-                    >
-                        Log out
-                    </button>
                 </div>
 
-                <p className = "text-gray-500 text-xs text-center pb-4">
-                    © 2026 NBA CourtTalk · Built by students, for fans
-                </p>
             </div>
         </div>
     )
+
 }
 
 export default Profile
