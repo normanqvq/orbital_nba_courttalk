@@ -5,7 +5,7 @@ import supabase from '../lib/supabase'
 import { teams } from '../lib/constants'
 import type { posts } from '../types'
 
-import { Pencil, Calendar, Star, MessagesSquare, FileText, X, Upload, Pin } from 'lucide-react'
+import { Pencil, Calendar, Star, MessageSquare, FileText, X, Upload, Pin, Book, Users } from 'lucide-react'
 
 // rating row with the joined game info from supabase
 interface rt_in_game {
@@ -263,10 +263,10 @@ function Profile(){
 
                 {/* Can choose banner in default && Upload by self */}
                 {banner_url ? (
-                    <div className = "h-48 bg-cover bg-center rounded-b-xl"
+                    <div className = "h-60 bg-cover bg-center rounded-b-xl"
                         style = {{ backgroundImage: `url(${banner_url})` }} />
                 ) : (
-                    <div className = {`h-48 bg-linear-to-r ${banner_presets[banner_color].css} rounded-b-xl`} />
+                    <div className = {`h-60 bg-linear-to-r ${banner_presets[banner_color].css} rounded-b-xl`} />
                 )} {/* Ternary used */}
 
                 {/* Avatar + Simple Introduction */}
@@ -314,6 +314,113 @@ function Profile(){
 
                 </div>
 
+                {/* Stats Row */}
+                <div className='grid grid-cols-4 gap-4 px-6 py-4'>
+
+                    <div className='bg-gray-950 border border-yellow-500 rounded-xl p-4'>
+                        <p className='text-2xl text-white font-bold'>{stats.ratings}</p>
+                        <p className='text-gray-400 text-sm flex items-center gap-1'><Star size = {14}/>Ratings</p>
+                    </div>
+
+                    <div className='bg-gray-950 border border-orange-500 rounded-xl p-4'>
+                        <p className='text-2xl text-white font-bold'>{stats.posts}</p>
+                        <p className='text-gray-400 text-sm flex items-center gap-1'><MessageSquare size = {14}/>Posts</p>
+                    </div>
+
+                    <div className='bg-gray-950 border border-purple-500 rounded-xl p-4'>
+                        <p className='text-2xl text-white font-bold'>{stats.articles}</p>
+                        <p className='text-gray-400 text-sm flex items-center gap-1'><FileText size = {14}/>Articles</p>
+                    </div>
+
+                    <div className='bg-gray-950 border border-blue-500 rounded-xl p-4'>
+                        <p className='text-2xl text-white font-bold'>0</p>
+                        <p className='text-gray-400 text-sm flex items-center gap-1'><Users size = {14}/>Followers</p>
+                    </div>
+
+                </div>
+
+                {/* Tabs */}
+                <div className = "flex gap-4 px-6 mt-4">
+
+                    <button
+                        className = {`flex items-center gap-1 px-4 py-2 rounded-full text-sm ${active_tab === 'ratings' ? 'bg-orange-500 text-white' : 'text-gray-400 hover:text-white'}`}
+                        onClick = {() => set_active_tab('ratings')}>
+                        <Star size = {14} />
+                        Ratings
+                    </button>
+
+                    <button
+                        className = {`flex items-center gap-1 px-4 py-2 rounded-full text-sm ${active_tab === 'posts' ? 'bg-orange-500 text-white' : 'text-gray-400 hover:text-white'}`}
+                        onClick = {() => set_active_tab('posts')}>
+                        <MessageSquare size = {14} />
+                        Posts
+                    </button>
+
+                    <button
+                        className = {`flex items-center gap-1 px-4 py-2 rounded-full text-sm ${active_tab === 'articles' ? 'bg-orange-500 text-white' : 'text-gray-400 hover:text-white'}`}
+                        onClick = {() => set_active_tab('articles')}>
+                        <FileText size = {14} />
+                        Articles
+                    </button>
+
+                </div>
+
+                {/* Tab Content */}
+                <div className = "px-6 mt-4">
+
+                    {active_tab === 'ratings' && (
+                        <div className = "flex flex-col gap-3">
+
+                            {(() => {
+                                const cards = []
+                                for (let i = 0; i < rt_list.length; i++){
+                                    const rt = rt_list[i]
+                                    const player_name = name_map[parseInt(rt.player_id)] || 'Unknown'
+                                    const date = rt.games.scheduled_at.slice(0, 10)
+                                    const matchup = `${rt.games.home_team} vs ${rt.games.away_team}`
+
+                                    // score badge color
+                                    let badge_color = 'bg-red-600'
+                                    if (rt.score >= 8) {
+                                        badge_color = 'bg-green-600'
+                                    } else if (rt.score >= 6) {
+                                        badge_color = 'bg-yellow-600'
+                                    }
+
+                                    cards.push(
+                                        <div key = {rt.id}
+                                            className = "flex items-center gap-4 bg-gray-900 border border-gray-700 rounded-xl p-4 cursor-pointer hover:border-orange-500"
+                                            onClick = {() => navi(`/scores/${rt.games.id}`)}>
+
+                                            {/* Score badge */}
+                                            <div className = {`${badge_color} w-12 h-12 rounded-lg flex items-center justify-center`}>
+                                                <span className = "text-white font-bold">{rt.score}</span>
+                                            </div>
+
+                                            {/* Player + matchup */}
+                                            <div className = "flex-1">
+                                                <p className = "text-white font-semibold">{player_name}</p>
+                                                <p className = "text-gray-400 text-sm">{matchup}</p>
+                                            </div>
+
+                                            {/* Date */}
+                                            <span className = "text-gray-500 text-sm">{date}</span>
+                                        </div>
+                                    )
+                                }
+                                if (cards.length === 0){
+                                    cards.push(<p key = "empty" className = "text-gray-500 text-center py-8">No ratings yet.</p>)
+                                }
+
+                                return cards
+                            })()}
+                        </div>
+                    )}
+
+                </div>
+
+
+
             </div>
         </div>
     )
@@ -321,5 +428,3 @@ function Profile(){
 }
 
 export default Profile
-
-// NEXT TIME: I need to add avatar in profile, should be finished in Milestone2.
