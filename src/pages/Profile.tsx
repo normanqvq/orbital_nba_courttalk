@@ -4,8 +4,10 @@ import { useAuth } from '../hooks/useAuth'
 import supabase from '../lib/supabase'
 import { teams } from '../lib/constants'
 import type { posts } from '../types'
+import EditProfile from '../components/EditProfileModal'
 
-import { Pencil, Calendar, Star, MessageSquare, FileText, X, Upload, Pin, Book, Users, Eye, ThumbsUp, TrendingUp } from 'lucide-react'
+
+import { Pencil, Calendar, Star, MessageSquare, FileText, Pin, Users, Eye, ThumbsUp, TrendingUp } from 'lucide-react'
 
 // rating row with the joined game info from supabase
 interface rt_in_game {
@@ -486,6 +488,31 @@ function Profile(){
 
 
             </div>
+
+            {/* Edit Profile Modal */}
+            {show_modal && (
+                <EditProfile
+                    edit_username = {edit_username}
+                    set_edit_username = {set_edit_username}
+                    edit_team1 = {edit_team1}
+                    set_edit_team1 = {set_edit_team1}
+                    edit_team2 = {edit_team2}
+                    set_edit_team2 = {set_edit_team2}
+                    edit_banner_color = {edit_banner_color}
+                    set_edit_banner_color = {set_edit_banner_color}
+                    save_changes = {save_changes}
+                    upload_avatar = {upload_avatar}
+                    upload_banner = {upload_banner}
+                    close = {() => set_show_modal(false)}
+                    avatar_url = {avatar_url}
+                    username = {username}
+                    uploading = {uploading}
+                    msg = {msg}
+                    team_choices = {team_choices}
+                    banner_presets = {banner_presets}
+                />
+            )}
+
         </div>
     )
 
