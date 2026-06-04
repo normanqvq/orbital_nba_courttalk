@@ -41,26 +41,26 @@ function EditProfile(p_data: edit_modal) {
                 </div>
 
 
-                {/* 头像上传 */}
-                <div className = 'flex justify-between items-center gap-4 mb-4'>
+                {/* Upload Avatar */}
+                <div className = "flex items-center gap-4 mb-4">
 
                     {/* See current avatar */}
-                    <div className='w-16 h-16 rounded-full bg-gray-700 flex item-center justify-center overflow-hidden'>
+                    <div className = "w-16 h-16 rounded-full bg-gray-700 flex items-center justify-center overflow-hidden">
                         {p_data.avatar_url ? (
-                            <img src = {p_data.avatar_url} className='w-full h-full object-cover'/>
+                            <img src = {p_data.avatar_url} className = "w-full h-full object-cover" />
                         ) : (
-                            <span className='text-white text-xl font-bold'>
+                            <span className = "text-white text-xl font-bold">
                                 {p_data.username ? p_data.username[0].toUpperCase() : '?'}
                             </span>
                         )}
                     </div>
 
                     {/* show upload file */}
-                    <input type = "file" accept = "image/*" className='hidden'
+                    <input type = "file" accept = "image/*" className = "hidden"
                         id = "avatar_input"
                         onChange = {(e) => {
-                            if (e.target.value && e.target.files![0]) {
-                                p_data.upload_avatar(e.target.files![0])
+                            if (e.target.files && e.target.files[0]) {
+                                p_data.upload_avatar(e.target.files[0])
                             }
                         }}
                     />
@@ -68,20 +68,43 @@ function EditProfile(p_data: edit_modal) {
                         className = "cursor-pointer text-sm text-orange-400 border border-orange-400 px-3 py-1.5 rounded-lg hover:bg-orange-400 hover:text-white">
                         {p_data.uploading ? 'Uploading...' : 'Upload Avatar'}
                     </label>
-
                 </div>
 
-                {/* Username 输入框 */}
+                {/* Username */}
+                <div className = "mb-4">
+                    <label className = "text-white text-sm font-bold mb-1 block">Username</label>
+                    <input
+                        type = "text"
+                        value = {p_data.edit_username}
+                        onChange = {(e) => p_data.set_edit_username(e.target.value)}
+                        className = "w-full bg-black border border-gray-600 text-white p-2 rounded-lg focus:border-white focus:outline-none"
+                    />
+                </div>
 
-                {/* 两个队伍下拉 */}
+                {/* favor_teams 1 & 2 */}
+                <div className='grid grid-cols-2 gap-4 mb-4'>
+                    <div>
+                        <label className='text-white text-sm font-bold mb-1 block'>Favorite Team 1</label>
+                        <select value = {p_data.edit_team1}
+                                onChange = {(e) => p_data.set_edit_team1(e.target.value)}
+                                className = "w-full bg-black border border-gray-300 text-white p-2 rounded-lg focus:border-white focus:outline-none"
+                        >
+                            <option value = "">-- Select --</option>
+                            {p_data.team_choices}
+                        </select>
+                    </div>
 
-                {/* Banner 颜色预设 */}
-
-                {/* Upload custom banner */}
-
-                {/* msg 提示 */}
-
-                {/* Cancel + Save 按钮 */}
+                    <div>
+                        <label className='text-white text-sm font-bold mb-1 block'>Favorite Team 2</label>
+                        <select value = {p_data.edit_team2}
+                                onChange = {(e) => p_data.set_edit_team2(e.target.value)}
+                                className = "w-full bg-black border border-gray-300 text-white p-2 rounded-lg focus:border-white focus:outline-none"
+                        >
+                            <option value = "">-- Select --</option>
+                            {p_data.team_choices}
+                        </select>
+                    </div>
+                </div>
 
             </div>
         </div>
