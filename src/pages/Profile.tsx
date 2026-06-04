@@ -5,7 +5,7 @@ import supabase from '../lib/supabase'
 import { teams } from '../lib/constants'
 import type { posts } from '../types'
 
-import { Pencil, Calendar, Star, MessageSquare, FileText, X, Upload, Pin, Book, Users } from 'lucide-react'
+import { Pencil, Calendar, Star, MessageSquare, FileText, X, Upload, Pin, Book, Users, Eye, ThumbsUp, TrendingUp } from 'lucide-react'
 
 // rating row with the joined game info from supabase
 interface rt_in_game {
@@ -44,7 +44,6 @@ function Profile(){
     const [active_tab, set_active_tab] = useState('ratings')
     const [stats, set_stats] = useState({ ratings: 0, posts: 0, articles: 0 })
 
-    // tab data
     const [rt_list, set_rt_list] = useState<rt_in_game[]>([])
     const [name_map, set_name_map] = useState<Record<number, string>>({})
     const [posts_list, set_posts_list] = useState<posts[]>([])
@@ -85,7 +84,8 @@ function Profile(){
         fetch_profile()
     }, [user])
 
-    // fetch counts for stats bar
+
+    // count my ratings/posts/articles for the profile cards
     useEffect(() => {
         if (!user) return
 
@@ -159,7 +159,7 @@ function Profile(){
 
         const path = `${user!.id}/avatar`
 
-        const { data: avatar, error: ava_err } = await supabase.storage.from('avatars').upload(path, file, {upsert: true})
+        const { error: ava_err } = await supabase.storage.from('avatars').upload(path, file, {upsert: true})
 
         if (ava_err) {
             console.error(ava_err.message)
@@ -184,7 +184,7 @@ function Profile(){
 
         const path = `${user!.id}/banner`
 
-        const { data: banner, error: bann_err } = await supabase.storage.from('avatars').upload(path, file, {upsert: true})
+        const { error: bann_err } = await supabase.storage.from('avatars').upload(path, file, {upsert: true})
 
         if (bann_err) {
             console.error(bann_err.message)
@@ -392,7 +392,7 @@ function Profile(){
                                             className = "flex items-center gap-4 bg-gray-900 border border-gray-700 rounded-xl p-4 cursor-pointer hover:border-orange-500"
                                             onClick = {() => navi(`/scores/${rt.games.id}`)}>
 
-                                            {/* Score badge */}
+                                            
                                             <div className = {`${badge_color} w-12 h-12 rounded-lg flex items-center justify-center`}>
                                                 <span className = "text-white font-bold">{rt.score}</span>
                                             </div>
@@ -403,7 +403,7 @@ function Profile(){
                                                 <p className = "text-gray-400 text-sm">{matchup}</p>
                                             </div>
 
-                                            {/* Date */}
+                                            
                                             <span className = "text-gray-500 text-sm">{date}</span>
                                         </div>
                                     )
@@ -416,6 +416,70 @@ function Profile(){
                             })()}
                         </div>
                     )}
+
+                    {active_tab === 'posts' && (
+                        <div className = "flex flex-col gap-3">
+                            {(() => {
+                                const cards = []
+                                for (let i = 0; i < posts_list.length; i++){
+                                    const post = posts_list[i]
+
+                                    cards.push(
+                                        <div key = {post.id}
+                                            className = "flex gap-4 bg-gray-900 border border-gray-700 rounded-xl p-4 cursor-pointer hover:border-orange-500"
+                                            onClick = {() => navi(`/forum/${post.id}`)}>
+
+                                            
+                                            {post.image_url && (
+                                                <img src = {post.image_url} className = "w-20 h-20 rounded-lg object-cover" />
+                                            )}
+
+                                            {/* Content */}
+                                            <div className = "flex-1">
+
+                                                {/* Tags */}
+                                                <div className = "flex gap-2 mb-1">
+                                                    <span className = "text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">post</span>
+                                                    {post.is_hot && <span className = "text-xs bg-orange-900 text-orange-400 px-2 py-0.5 rounded"><TrendingUp size = {12}/>Hot</span>}
+                                                    {post.is_pinned && <span className = "text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded"><Pin size = {12}/>Pinned</span>}
+                                                </div>
+
+                                                <p className = "text-white font-semibold">{post.title}</p>
+                                                <p className = "text-gray-400 text-sm line-clamp-2">{post.body}</p>
+
+                                                {/* stats in Bottom */}
+                                                <div className = "flex items-center gap-4 text-gray-500 text-xs mt-2">
+                                                    <span>{post.author_name}</span>
+                                                    <span>{post.created_time.slice(0, 10)}</span>
+                                                    <span className='flex items-center gap-1'><MessageSquare size = {12} />{post.num_of_comments}</span>
+                                                    <span className='flex items-center gap-1'><Eye size = {12}/> {post.num_of_views}</span>
+                                                    <span className='flex items-center gap-1'><ThumbsUp size = {12}/> {post.num_of_likes}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )
+                                }
+                                if (cards.length === 0){
+                                    cards.push(<p key = "empty" className = "text-gray-500 text-center py-8">No posts yet.</p>)
+                                }
+                                return cards
+                            })()}
+                        </div>
+                    )}
+
+                    {active_tab === 'articles' && (
+                        <div>
+                            {is_admin ? (
+                                // Nxt version: admin can see own article lists.
+
+                                <p className = "text-gray-500 text-center py-8">Articles list coming soon...</p>
+                            ) : (
+                                <p className = "text-gray-500 text-center py-8">Only Administrators have access to send articles.</p>
+                            )}
+
+                        </div>
+                    )}
+
 
                 </div>
 
