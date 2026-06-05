@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useComments } from '../hooks/useComments'
 import { useAuth } from '../hooks/useAuth'
 import type { comments } from '../types'
+import { ThumbsUp, Filter } from 'lucide-react'
 
 interface comment_sec{
     target_id : string
@@ -133,11 +134,16 @@ function CommentSection({target_id, target_type} : comment_sec){
             <div key = {c.id} className = {level === 0 ? "border-b border-gray-700 py-3 flex gap-3" : level === 1 ? "py-2 flex gap-3 ml-8 border-l-2 border-gray-600 pl-4" : "py-2 flex gap-3 ml-16 border-l-2 border-gray-600 pl-4"}>
 
                 <div className = {c.id === top_comment_id && top_like_count > 0
-                    ? "w-8 h-8 rounded-full bg-yellow-400/40 flex items-center justify-center text-white text-sm font-bold border border-yellow-500/60"
-                    : "w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white text-sm font-bold"
-                }> {/* TOP COMMENT special avatar */}
-                    {c.profiles?.username?.charAt(0).toUpperCase() || "?"}
+                    ? "w-8 h-8 rounded-full bg-yellow-400/40 flex items-center justify-center text-white text-sm font-bold border border-yellow-500/60 overflow-hidden"
+                    : "w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white text-sm font-bold overflow-hidden"
+                }>
+                    {c.profiles?.avatar_url ? (
+                        <img src = {c.profiles.avatar_url} className = "w-full h-full object-cover" />
+                    ) : (
+                        c.profiles?.username?.charAt(0).toUpperCase() || "?"
+                    )}
                 </div>
+
 
                 <div className = "flex-1">
                     <div className = "flex justify-between">
@@ -178,18 +184,21 @@ function CommentSection({target_id, target_type} : comment_sec){
                             }}
                             className = {user_liked ? "text-orange-400 text-sm mr-4" : "text-gray-400 text-sm mr-4"}
                         >
-                            👍 {like_count}
+                            <span className = "flex items-center gap-1"><ThumbsUp size = {14} /> {like_count}</span>
                         </button>
+                        
                         {user && can_reply(c) && (
                             <button onClick = {() => { set_reply_to(c.id); set_reply_input("") }} className = "text-gray-400 text-sm mr-4">
                                 Reply
                             </button>
                         )}
+
                         {user && user.id === c.user_id && (
                             <button onClick = {() => del_comment(c.id)} className = "text-red-400 text-sm">
                                 Delete
                             </button>
                         )}
+
                     </div>
 
                     {/* reply input box */}
@@ -279,11 +288,13 @@ function CommentSection({target_id, target_type} : comment_sec){
                     className = "w-full bg-gray-800 text-white p-3 rounded-lg border border-gray-700"
                     rows = {3}
                 />
+
                 <button onClick = {handle_submit} 
                         disabled = {input.trim() === ""}
                         className = {input.trim() === "" ? "mt-2 bg-gray-600 text-gray-400 px-4 py-2 rounded-lg" : "mt-2 bg-orange-500 text-white px-4 py-2 rounded-lg"}>
                     Post
                 </button>
+
             </div>
         )
     } else {
@@ -309,19 +320,29 @@ function CommentSection({target_id, target_type} : comment_sec){
 
             {error && <p className = "text-red-400 mb-4">{error}</p>}
 
-            <div className = "flex gap-2 mb-2">
+            <div className = "flex items-center gap-2 mb-2">
+
+                <div className = "flex items-center gap-1.5 text-xs text-white/40">
+                    <Filter size = {14} />
+                    Sort by:
+                </div>
+
                 <button
-                    className = {sort_mode === 'top' ? "px-3 py-1 text-sm rounded-full bg-green-600 text-white font-medium" : "px-3 py-1 text-sm rounded-full border border-green-600 text-green-400 font-medium"}
                     onClick = {() => set_sort_mode('top')}
-                >
-                    TOP
+                    className = {sort_mode === 'top'
+                        ? "rounded-lg px-3 py-2 text-sm font-medium bg-white/10 text-orange-400 ring-1 ring-white/20"
+                        : "rounded-lg px-3 py-2 text-sm font-medium text-white/40 hover:bg-white/5"}>
+                    Hot
                 </button>
+
                 <button
-                    className = {sort_mode === 'latest' ? "px-3 py-1 text-sm rounded-full bg-green-600 text-white font-medium" : "px-3 py-1 text-sm rounded-full border border-green-600 text-green-400 font-medium"}
                     onClick = {() => set_sort_mode('latest')}
-                >
-                    LATEST
+                    className = {sort_mode === 'latest'
+                        ? "rounded-lg px-3 py-2 text-sm font-medium bg-white/10 text-orange-400 ring-1 ring-white/20"
+                        : "rounded-lg px-3 py-2 text-sm font-medium text-white/40 hover:bg-white/5"}>
+                    New
                 </button>
+
             </div>
 
             <div className = "max-h-88 overflow-y-auto">

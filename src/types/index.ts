@@ -70,7 +70,7 @@ export interface comments{
     target_id: string
     body: string
     created_at: string
-    profiles?: { username: string }
+    profiles?: { username: string; avatar_url?: string | null }
     parent_id: string | null
 }
 
