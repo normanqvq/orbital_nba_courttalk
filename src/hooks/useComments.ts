@@ -17,7 +17,7 @@ export function useComments(filter: target_filt){
     useEffect(() => {
         async function fetch_comments(){
             set_loading(true)
-            const query = supabase.from('comments').select('*, profiles(username)').order('created_at',{ascending: true})
+            const query = supabase.from('comments').select('*, profiles(username, avatar_url)').order('created_at',{ascending: true})
             .eq('target_type', filter.target_type)
             .eq('target_id', filter.target_id)
 
@@ -74,7 +74,7 @@ export function useComments(filter: target_filt){
                 target_id: filter.target_id,
                 body,
                 parent_id: parent_id || null    //if value --> send value; if no value --> null
-            }).select('*, profiles(username)')   // return the inserted row
+            }).select('*, profiles(username, avatar_url)')   // return the inserted row
             .single()   // only 1 row so get object not array
 
         if(add_com_err){
