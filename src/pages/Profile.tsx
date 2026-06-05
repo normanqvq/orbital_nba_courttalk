@@ -340,7 +340,7 @@ function Profile(){
 
                 </div>
 
-                {/* Tabs */}
+                {/* Selection Button: ratings posts articles */}
                 <div className = "flex gap-4 px-6 mt-4">
 
                     <button
@@ -366,7 +366,7 @@ function Profile(){
 
                 </div>
 
-                {/* Tab Content */}
+                
                 <div className = "px-6 mt-4">
 
                     {active_tab === 'ratings' && (
