@@ -6,6 +6,8 @@ create table profiles(
     is_admin boolean not null default false,
     favorite_team1 text,
     favorite_team2 text,  -- I designed that one account have 2 favorite_team like LAL and CLE(add in profile)
+    banner_color text not null default 'orange_glow', -- profile banner gradient preset
+    banner_url text,                                  -- custom banner photo, null = use color preset
     created_at timestamptz not null default now()
 );
 

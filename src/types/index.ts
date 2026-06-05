@@ -1,10 +1,12 @@
 export interface profiles{
     id: string
     username: string
-    avatar_url: string | null //can be both string and null
+    avatar_url: string | null
     is_admin: boolean
     favorite_team1: string | null
     favorite_team2: string | null
+    banner_color: string
+    banner_url: string | null
     created_at: string
 }
 
