@@ -239,7 +239,6 @@ function Profile(){
         set_msg('Saved!')
     }
 
-    //TO DO: Banner_presets
     const banner_presets: Record<string, { label: string, css: string }> = {
         orange_glow:   { label: 'CourtTalk Orange',   css: 'from-orange-950 via-orange-800 to-orange-600' },
         court_purple:  { label: 'Light Violet',       css: 'from-purple-950 via-purple-800 to-purple-600' },
@@ -271,7 +270,7 @@ function Profile(){
                     <div className = {`h-60 bg-linear-to-r ${banner_presets[banner_color].css} rounded-b-xl`} />
                 )} {/* Ternary used */}
 
-                {/* Avatar + Simple Introduction */}
+                
                 <div className='px-6 pb-4'>
                     <div className='flex justify-between items-end -mt-12'>
 
@@ -439,7 +438,7 @@ function Profile(){
                                             {/* Content */}
                                             <div className = "flex-1">
 
-                                                {/* Tags */}
+                                                {/* Hot Pinned */}
                                                 <div className = "flex gap-2 mb-1">
                                                     <span className = "text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">post</span>
                                                     {post.is_hot && <span className = "text-xs bg-orange-900 text-orange-400 px-2 py-0.5 rounded"><TrendingUp size = {12}/>Hot</span>}
@@ -485,7 +484,14 @@ function Profile(){
 
                 </div>
 
-
+                
+                <div className = "px-6 mt-6">
+                    <button
+                        className = "w-full text-gray-400 hover:text-red-400 text-sm py-2"
+                        onClick = {logout}>
+                        Log out
+                    </button>
+                </div>
 
             </div>
 
@@ -519,3 +525,5 @@ function Profile(){
 }
 
 export default Profile
+
+// Next Version: Add admin profile -- bit different with users'

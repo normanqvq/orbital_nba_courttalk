@@ -107,7 +107,7 @@ function EditProfile(p_data: edit_modal) {
                     </div>
                 </div>
 
-                {/* Default banner select -- 6 colors */}
+                {/* Default banner select --> 6 colors */}
                 <div className='mb-4'>
                     <label className='text-white text-sm font-bold mb-2 block'>Profile Banner</label>
                     <div className='grid grid-cols-3 gap-3'>
@@ -136,7 +136,7 @@ function EditProfile(p_data: edit_modal) {
                     </div>
                 </div>
 
-                {/* Save Changes */}
+                
                 <div className='mb-4'>
                     <input type='file' accept='image/*' className='hidden' id='banner_input'
                         onChange = {(e) => {
