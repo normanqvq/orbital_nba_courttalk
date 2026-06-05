@@ -71,7 +71,7 @@ function GameCard({ game }: { game: games }) {
     return (
         <Link to={`/scores/${game.id}`} className="w-full">
             <div className="flex items-center justify-between w-full
-            bg-court-panelSoft gap-6 rounded-lg p-4 hover:bg-orange-500 transition">
+            bg-court-panelSoft gap-6 rounded-lg p-4 hover:bg-orange-600 transition">
 
                 <div className="flex flex-col items-center justify-center w-20 shrink-0">
                     <p className="text-sm text-zinc-400">Time</p>

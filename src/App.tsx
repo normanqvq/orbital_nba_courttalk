@@ -9,6 +9,7 @@ import GameDetail from './pages/GameDetail'
 import GameList from './pages/GameList'
 import Forum from './pages/Forum'
 import ChatRoom from './pages/ChatRoom'
+import Teams from './pages/Teams'
 
 import SamplePostDetail from './pages/PostDetail'
 
@@ -25,6 +26,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/scores/:gameId" element={<GameDetail />} />
         <Route path="/players" element={<Players />} />
+        <Route path="/teams" element={<Teams />} />
         <Route path="/gameList" element={<GameList />} />
         <Route path="/forum" element={<Forum />} />
         <Route path="/forum/:postId" element={<SamplePostDetail />} />
