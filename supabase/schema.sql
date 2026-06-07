@@ -72,10 +72,28 @@ create table posts(
 create table articles(
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references profiles(id) on delete cascade,
+    author_name text not null,
+    author_initials text not null, -- for avatar circle
+    avatar_url text,
+    avatar_color text not null,
     title text not null,
     body text not null,
+    image_url text not null default '',
+    created_time timestamptz not null default now(),
+    topics text[] default '{}'
+        check (
+            topics <@ array[
+                'hot-matches',
+                'hot-events',
+                'off-court'
+            ]
+        ),
     team_tags text[] default '{}', -- related teams e.g. '{"LAL", "GSW"}'
-    created_at timestamptz not null default now()
+    num_of_comments int not null default 0,
+    num_of_views int not null default 0,
+    num_of_likes int not null default 0,
+    is_hot boolean not null default false,
+    is_pinned boolean not null default false
 );
 
 -- target_type: which table
