@@ -28,6 +28,7 @@ export interface posts{
     author_name: string
     author_initials: string
     avatar_color: string
+    avatar_url: string | null
     author_type: "user" | "admin"
     image_url: string
     title: string

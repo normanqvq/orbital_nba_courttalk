@@ -41,6 +41,7 @@ create table posts(
     author_name text not null, -- denormalized for easier display
     author_initials text not null, -- for avatar
     author_type text not null check (author_type in ('user', 'admin')),
+    avatar_url text,
     avatar_color text not null, -- for avatar
     title text not null,
     body text not null,
