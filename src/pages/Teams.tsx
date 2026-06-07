@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 
 import {TeamsData} from "../data/teamStats"
 import type {Team} from "../data/teamStats"
+import { TeamLogos } from "../data/teamLogo"
 
 const METHODS = [
 
@@ -125,12 +126,15 @@ function TeamList({ teams, method }: { teams: Team[], method: Method }) {
 
 
 function TeamCard({team}: {team: Team}) {
+  const teamInfo = TeamsData.find((t) => t.name === team.name)
+  const teamPath = teamInfo ? `/team/${teamInfo.abbr}` : "/teams"
 
   
   return (
     
-    <Link to={`teams/${team.name}`}>
-      <div className="flex  gap-30 bg-court-panelSoft rounded-lg p-4 max-h-20 hover:bg-orange-600 hover:text-black transition">
+    <Link to={teamPath} >
+    
+    <div className="flex  gap-30 bg-court-panelSoft rounded-lg p-4 max-h-20 hover:bg-orange-600 hover:text-black transition">
         
         <div className="flex w-60 font-bold text-white/70">    
             
