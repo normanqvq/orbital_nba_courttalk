@@ -66,7 +66,7 @@ export function useArticles(filter?: articles_filter) {
     }, [filter?.team_tag, filter?.topic])
 
     // Sending Logic: insert (admin only)
-    async function send_article(title: string, body: string, image_url: string, topics: string[], team_tags: string[]) {
+    async function send_article(title: string, body: string, image_url: string, topics: string[], team_tags: string[], tags: string[]) {
         const { data: auth_data } = await supabase.auth.getUser()
 
         if (!auth_data.user) {
@@ -86,7 +86,7 @@ export function useArticles(filter?: articles_filter) {
             author_initials: profile.username[0].toUpperCase(),
             avatar_url: profile.avatar_url || null,
             avatar_color: '#f97316',
-            title, body, image_url, topics, team_tags,
+            title, body, image_url, topics, team_tags, tags,
         })
 
         if (send_art_err) {

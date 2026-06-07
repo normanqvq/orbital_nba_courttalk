@@ -61,7 +61,7 @@ export function usePosts(filter?: posts_filter) {
     }, [filter?.topic])
 
     // Add sending post logic --> finished by Jinhan.
-    async function send_post(title: string, body: string, image_url: string, topics: string[], team_tags: string[]) {
+    async function send_post(title: string, body: string, image_url: string, topics: string[], team_tags: string[], tags: string[]) {
         const { data: auth_data } = await supabase.auth.getUser()
         if (!auth_data.user) {
             return { success: false }
@@ -82,7 +82,7 @@ export function usePosts(filter?: posts_filter) {
             avatar_color: '#f97316',
             title, body,
             image_url: image_url || '',
-            topics, team_tags,
+            topics, team_tags, tags,
         })
 
         if (send_err) {
