@@ -42,7 +42,7 @@ export interface posts{
     num_of_shares: number
     is_pinned: boolean
     is_hot: boolean
-
+    tags: string[] | null
 }
 
 
@@ -64,6 +64,7 @@ export interface articles{
     num_of_likes: number
     is_hot: boolean
     is_pinned: boolean
+    tags: string[] | null
 }
 
 export interface player_ratings{
