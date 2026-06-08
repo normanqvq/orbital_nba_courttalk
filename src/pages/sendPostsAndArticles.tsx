@@ -50,7 +50,7 @@ export function SendRead(){
     async function upload_img(file: File) {
         set_upload(true)
 
-        const path = `${user!.id}/post_image`
+        const path = `${user!.id}/post-images/${Date.now()}-${file.name}` // will not cover the prev img, as given new name.
         const { error: upl_err } = await supabase.storage.from('avatars').upload(path,file, { upsert: true })
 
         if (upl_err) {
@@ -98,7 +98,7 @@ export function SendRead(){
         <div className='min-h-screen bg-gray-950 pt-25 pb-10'>
             <div className='mx-auto max-w-170 p-6'>
                 <div className='bg-court-panel rounded-xl p-8'>
-                    <h1 className = "text-white text-2xl font-bold mb-6">Create Posts And Articles</h1>
+                    <h1 className = "text-white text-2xl font-bold mb-6">{is_admin ? "Create Posts And Articles" : "Create a Post"}</h1>
 
                     {/* Toggle articles and posts */}
                     {is_admin && (
@@ -152,7 +152,9 @@ export function SendRead(){
                         />
 
                         {img_url ? (
-                            <img src = {img_url} className = "w-full h-36 object-cover rounded-lg" />
+                            <label htmlFor = "post_img_input" className = "cursor-pointer block"> {/* can change photos by click now one */}
+                                <img src = {img_url} className = "w-full h-36 object-cover rounded-lg" />
+                            </label>
                         ) : (
                             <label htmlFor = "post_img_input"
                                 className = "cursor-pointer flex flex-col items-center justify-center gap-2 w-full h-36 border-2 border-dashed border-gray-600 text-gray-300 rounded-lg hover:border-orange-500 hover:text-orange-400">
@@ -317,8 +319,9 @@ export function SendRead(){
                                 onChange = {(e) => set_new_tag(e.target.value)}
 
                                 onKeyDown = {(e) => {
-                                    if (e.key === "Enter" && new_tag.trim()) {
-                                        set_sel_tags([...sel_tags, new_tag.trim()])
+                                    const tag = new_tag.trim()
+                                    if (e.key === "Enter" && tag && !sel_tags.includes(tag)) {
+                                        set_sel_tags([...sel_tags, tag])
                                         set_new_tag("")
                                     }
                                 }}
@@ -327,8 +330,13 @@ export function SendRead(){
                             <button type = "button"
 
                                 onClick = {() => {
-                                    if (!new_tag.trim()) return
-                                    set_sel_tags([...sel_tags, new_tag.trim()])
+                                    const tag = new_tag.trim()
+
+                                    if (!tag || sel_tags.includes(tag)) {
+                                        return
+                                    } // tag cannot repeat
+
+                                    set_sel_tags([...sel_tags, tag])
                                     set_new_tag("")
                                 }}
 
