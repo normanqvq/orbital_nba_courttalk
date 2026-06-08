@@ -30,6 +30,7 @@ export function SendRead(){
     const [upload, set_upload] = useState(false)
     const [sel_tags, set_sel_tags] = useState<string[]>([])
     const [new_tag, set_new_tag] = useState("")
+    const [team_search, set_team_search] = useState("")
 
     // checkif admin
     useEffect(() => {
@@ -159,6 +160,202 @@ export function SendRead(){
                                 <span className = "text-base font-bold">{upload ? "Uploading..." : "Upload Post Images"}</span>
                             </label>
                         )}
+                    </div>
+
+                    {/* Sel Tag */}
+                    <div className='mb-4 mt-4'>
+                        <label className='text-white/70 text-base font-semibold mb-2 block'>Topics</label>
+                        <div className='flex gap-2 flex-wrap'>
+                            {(() => {
+                                const but = []
+
+                                for (let i = 0; i < topics.length; i++) {
+                                    const t = topics[i]
+                                    but.push(
+                                        <button
+                                            key = {t}
+                                            type = 'button'
+
+                                            onClick = {() => {
+                                                if (sel_topics.includes(t)) {
+                                                    const new_topics = []
+                                                    for (let j = 0; j < sel_topics.length; j++) {
+                                                        if (sel_topics[j] !== t) {
+                                                            new_topics.push(sel_topics[j])
+                                                        }
+                                                    }
+                                                    set_sel_topics(new_topics)
+                                                } else {
+                                                    set_sel_topics([...sel_topics, t])
+                                                }
+                                            }}
+
+                                            className = {`px-3 py-1.5 rounded-full text-sm font-semibold border transition ${sel_topics.includes(t) ? "bg-orange-500 border-orange-500 text-white" : "border-gray-600 text-white/50 hover:border-orange-500"}`}>
+                                                {t}
+                                        </button>
+                                    )
+                                }
+                                return but
+                            })()}
+                        </div>
+
+                    </div>
+
+                    {/* Team Tags */}
+                    <div className = "mb-4">
+                        <label className = "text-white/70 text-base font-semibold mb-2 block">Team Tags</label>
+
+                        {/* selected teams */}
+                        <div className = "flex gap-2 flex-wrap mb-2">
+                            {(() => {
+                                const tags = []
+                                for (let i = 0; i < sel_teams.length; i++) {
+                                    const abbr = sel_teams[i]
+                                    tags.push(
+                                        <span key = {abbr} className = "flex items-center gap-1 bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+
+                                            {abbr}
+
+                                            <button type = "button" onClick = {() => {
+                                                const new_teams = []
+                                                for (let j = 0; j < sel_teams.length; j++) {
+                                                    if (sel_teams[j] !== abbr) new_teams.push(sel_teams[j])
+                                                }
+                                                set_sel_teams(new_teams)
+                                            }}>✕</button>
+
+                                        </span>
+                                    )
+                                }
+                                return tags
+                            })()}
+                        </div>
+
+                        {/* search input */}
+                        <input
+                            type = "text"
+                            placeholder = "Search a team..."
+                            value = {team_search}
+                            onChange = {(e) => set_team_search(e.target.value)}
+                            className = "w-full bg-black border border-gray-600 text-white px-4 py-3 rounded-lg outline-none placeholder:text-white/30 text-sm mb-2"
+                        />
+
+                        {/* search results */}
+                        {team_search.trim() && (
+                            <div className = "bg-gray-900 rounded-lg border border-gray-700 max-h-40 overflow-y-auto">
+                                {(() => {
+                                    const results = []
+                                    const entries = Object.entries(teams)
+
+                                    for (let i = 0; i < entries.length; i++) {
+                                        const abbr = entries[i][0]
+                                        const team = entries[i][1]
+
+                                        if (!team.name.toLowerCase().includes(team_search.toLowerCase())) continue
+                                        if (sel_teams.includes(abbr)) continue
+
+                                        results.push(
+                                            <button key = {abbr} type = "button"
+                                                onClick = {() => { 
+                                                    set_sel_teams([...sel_teams, abbr])
+                                                    set_team_search("") 
+                                                }}
+
+                                                className = "w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-800">
+                                                {team.name}
+                                            </button>
+                                        )
+
+                                    }
+                                    return results
+                                })()}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Self-sourced tags */}
+                    <div className='mb-6'>
+                        <label className='text-white/70 text-base font-semibold mb-2 block'>Tags</label>
+
+                        {/* alr added tags */}
+                        <div className = 'flex gap-2 flex-wrap mb-2'>
+                            {(() => {
+                                const tag_but = []
+                                for (let i = 0; i < sel_tags.length; i++) {
+                                    const tag = sel_tags[i]
+
+                                    tag_but.push(
+                                        <div key = {tag} className = 'flex items-center gap-1 bg-gray-700 text-white text-xs font-semibold px-3 py-1 rounded-full'>
+                                            #{tag}
+                                            <button type = "button" onClick = {() => {
+
+                                                const new_tags = []
+                                                for (let j = 0; j < sel_tags.length; j++) {
+
+                                                    if (sel_tags[j] !== tag) {
+                                                        new_tags.push(sel_tags[j])
+                                                    }
+
+                                                }
+                                                set_sel_tags(new_tags)
+
+                                            }}>✕</button>
+
+                                        </div>
+                                    )
+                                }
+                                return tag_but
+                            })()}
+                        </div>
+
+                        {/* Add new tag input + button */}
+                        <div className = 'flex gap-2'>
+                            <input type = "text"
+                                placeholder = 'Add a tag...'
+                                value = {new_tag}
+
+                                onChange = {(e) => set_new_tag(e.target.value)}
+
+                                onKeyDown = {(e) => {
+                                    if (e.key === "Enter" && new_tag.trim()) {
+                                        set_sel_tags([...sel_tags, new_tag.trim()])
+                                        set_new_tag("")
+                                    }
+                                }}
+                                className = "flex-1 bg-black border border-gray-600 text-white px-4 py-2 rounded-lg outline-none placeholder:text-white/30 text-sm"
+                            />
+                            <button type = "button"
+
+                                onClick = {() => {
+                                    if (!new_tag.trim()) return
+                                    set_sel_tags([...sel_tags, new_tag.trim()])
+                                    set_new_tag("")
+                                }}
+
+                                className = "bg-orange-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-orange-400">
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Cancel / Publish */}
+                    <div className = "flex justify-end gap-3 mt-6">
+                        <button type = "button"
+
+                            onClick = {() => navi("/forum")}
+                            className = "px-4 py-2 text-white border border-gray-600 rounded-lg hover:border-white">
+                            Cancel
+
+                        </button>
+
+                        <button type = "button"
+
+                            onClick = {handle_submit}
+                            disabled = {submit}
+                            className = "px-4 py-2 bg-orange-500 text-white rounded-lg font-semibold hover:bg-orange-400 disabled:opacity-50">
+                            {submit ? "Publishing..." : `Publish ${type === "article" ? "Article" : "Post"}`}
+                            
+                        </button>
                     </div>
 
 
