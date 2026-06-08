@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { PenSquare, TrendingUp, Filter, Clock, MessageCircle, Eye, ThumbsUp, Pin } from "lucide-react"
 import { Link } from "react-router-dom"
 
@@ -264,6 +265,7 @@ function TrendingPanel() {
 function ForumPage() {
 
   const { posts, loading, error } = usePosts()
+  const navi = useNavigate()
   const [category, setCategory] = useState<CategoryId>("all")
   const [sort, setSort] = useState<SortOption>("hot")
 
@@ -311,15 +313,14 @@ function ForumPage() {
                 <h1 className="text-4xl font-bold font-serif text-white tracking-tight">Court Talk</h1>
                 <p className="mt-1 text-sm text-white/40">Join the conversation with fellow basketball fans</p>
               </div>
-              <Link to="/forum/new">
-                <button
-                  type="button"
-                  className={`${baseStyle} bg-orange-500 text-white hover:bg-orange-400 active:scale-95`}
-                >
-                  <PenSquare className="h-4 w-4" />
-                  Create New Post
-                </button>
-              </Link>
+              <button
+                type="button"
+                onClick={() => navi("/forum/new")}
+                className={`${baseStyle} bg-orange-500 text-white hover:bg-orange-400 active:scale-95`}
+              >
+                <PenSquare className="h-4 w-4" />
+                Create New Post
+              </button>
             </div>
 
 
