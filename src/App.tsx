@@ -12,6 +12,7 @@ import ChatRoom from './pages/ChatRoom'
 import Teams from './pages/Teams'
 import TeamHomePage from './pages/TeamHomePage'
 import SamplePostDetail from './pages/PostDetail'
+import SendRead from './pages/sendPostsAndArticles'
 
 
 function App() {
@@ -29,6 +30,7 @@ function App() {
         <Route path="/teams" element={<Teams />} />
         <Route path="/gameList" element={<GameList />} />
         <Route path="/forum" element={<Forum />} />
+        <Route path="/forum/new" element={<SendRead />} />
         <Route path="/forum/:postId" element={<SamplePostDetail />} />
         <Route path="/chat/:teamAbbr" element={<ChatRoom />} />
         <Route path="/team/:teamAbbr" element={<TeamHomePage />} />

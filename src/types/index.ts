@@ -28,6 +28,7 @@ export interface posts{
     author_name: string
     author_initials: string
     avatar_color: string
+    avatar_url: string | null
     author_type: "user" | "admin"
     image_url: string
     title: string
@@ -41,17 +42,29 @@ export interface posts{
     num_of_shares: number
     is_pinned: boolean
     is_hot: boolean
-
+    tags: string[] | null
 }
 
 
 export interface articles{
     id: string
     user_id: string
+    author_name: string
+    author_initials: string
+    avatar_url: string | null
+    avatar_color: string
     title: string
     body: string
-    team_tags: string[] | null // related teams, can be empty
-    created_at: string
+    image_url: string
+    created_time: string
+    topics: string[] | null
+    team_tags: string[] | null
+    num_of_comments: number
+    num_of_views: number
+    num_of_likes: number
+    is_hot: boolean
+    is_pinned: boolean
+    tags: string[] | null
 }
 
 export interface player_ratings{

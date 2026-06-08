@@ -60,5 +60,49 @@ export function usePosts(filter?: posts_filter) {
 
     }, [filter?.topic])
 
-    return { posts: post, loading, error }
+    // Add sending post logic --> finished by Jinhan.
+    async function send_post(title: string, body: string, image_url: string, topics: string[], team_tags: string[], tags: string[]) {
+        const { data: auth_data } = await supabase.auth.getUser()
+        if (!auth_data.user) {
+            return { success: false }
+        }
+
+        const { data: profile } = await supabase.from('profiles').select('username, avatar_url').eq('id', auth_data.user.id).single()
+
+        if (!profile) {
+            return { success: false }
+        }
+
+        const { error: send_err } = await supabase.from('posts').insert({
+            author_id: auth_data.user.id,
+            author_name: profile.username,
+            author_initials: profile.username[0].toUpperCase(),
+            author_type: 'user',
+            avatar_url: profile.avatar_url || null,
+            avatar_color: '#f97316',
+            title, body,
+            image_url: image_url || '',
+            topics, team_tags, tags,
+        })
+
+        if (send_err) {
+            console.error('add post failed:', send_err.message)
+            return { success: false }
+        }
+
+        return { success: true }
+    }
+
+    async function del_posts(post_id: string){
+        const { error: del_po_err } = await supabase.from('posts').delete().eq('id', post_id)
+
+        if (del_po_err) {
+            console.error("del_posts failed:", del_po_err.message)
+            return { success: false }
+        }
+
+        return { success: true }
+    }
+
+    return { posts: post, loading, error, send_post, del_posts }
 }
