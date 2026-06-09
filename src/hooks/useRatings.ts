@@ -55,11 +55,13 @@ export function useRatings(game_id: string){
         }
 
         const {data, error: sub_rat_err} = await supabase.from('player_ratings')
-            .insert({
+            .upsert({
                 user_id: user_data.user.id,
                 game_id: game_id,
                 player_id: player_id,
                 score: score
+            }, {
+                onConflict: 'user_id,game_id,player_id'
             }).select('*').single()
 
         if(sub_rat_err){
@@ -69,8 +71,26 @@ export function useRatings(game_id: string){
 
         set_error(null)
 
-        if(data){
-            set_ratings([...ratings, data])
+        if (data) {
+            const new_rt = []
+            let replaced = false
+
+            for (let i = 0; i < ratings.length; i++) {
+                
+                if (ratings[i].user_id === data.user_id && ratings[i].player_id === data.player_id) {
+                    new_rt.push(data)
+                    replaced = true
+                } else {
+                    new_rt.push(ratings[i])
+                }
+            }
+
+            if (!replaced) {
+                new_rt.push(data)
+            }
+
+            set_ratings(new_rt)
+            
         }
         return {success: true}
 
