@@ -6,7 +6,6 @@ import { Link } from 'react-router-dom'
 
 import {TeamsData} from "../data/teamStats"
 import type {Team} from "../data/teamStats"
-import { TeamLogos } from "../data/teamLogo"
 
 const METHODS = [
 
