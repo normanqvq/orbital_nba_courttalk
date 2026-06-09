@@ -3,18 +3,27 @@ import { useParams } from 'react-router-dom'
 import { useGameStats } from '../hooks/useGameStats'
 import { useRatings } from '../hooks/useRatings'
 import CommentSection from '../components/CommentSection'
+import TopComment from '../components/TopComment'
 import { TeamLogos } from '../data/teamLogo'
+
+import { useAuth } from '../hooks/useAuth'
 
 
 
 function GameDetail(){
+
+    const { user } = useAuth()
+    
 
     const [active_team, set_active_team] = useState<'home' | 'away'>('home')
     const [expand_player_comm, set_expand_player_comm] = useState<number | null>(null)  // which player's comments are expanded
 
     const {gameId} = useParams < { gameId: string } > ()
     const {game, loading, error, get_stats} = useGameStats(gameId!)
-    const {get_avg_latest, get_count} = useRatings(gameId!) // !: data impossible to be undefined
+    const { get_avg_latest, get_count, submit_rating, show_my_rating } = useRatings(gameId!)
+    const [hovered, set_hovered] = useState<{ player_id: number, score: number } | null>(null)
+
+    
 
     const { home_res, away_res } = get_stats()
     let active_players = home_res
@@ -140,7 +149,7 @@ function GameDetail(){
         const votes = get_count(String(p.player_id))
 
         
-        let stars = ''
+        /*let stars = ''
         const star_count = Math.round(avg / 2)
         for (let s = 0; s < 5; s++) {
             if (s < star_count) {
@@ -148,46 +157,84 @@ function GameDetail(){
             } else {
                 stars += '☆'
             }
+        }*/
+
+        // New version of stars
+        let my_score = 0
+        if (user) {
+            my_score = show_my_rating(String(p.player_id), user.id)
         }
 
-        player_rating_cards.push(
-            <div key = {p.player_id} className = "bg-gray-900 border border-gray-700 rounded-xl p-3">
+        let show_rt = my_score
+        if (hovered && hovered.player_id === p.player_id) {
+            show_rt = hovered.score
+        }
 
-                <div className = "flex gap-3">
+        const star_ele = []
+        for (let s = 1; s <= 5; s++) {
+            let fill_width = '0%'
+            if (show_rt >= s * 2) {
+                fill_width = '100%'
+            } else if (show_rt >= s * 2 - 1) {
+                fill_width = '50%'
+            }
+        
+
+            star_ele.push(
+                <div key = {s} className='relative inline-block text-2xl cursor-pointer select-none'>
+                    <span className='text-gray-600'>★</span>
+                    <span className='absolute inset-0 overflow-hidden text-yellow-400' style = {{ width: fill_width }}>★</span>
+                    <span className = "absolute inset-0 w-1/2"
+                        onMouseEnter = {() => set_hovered({ player_id: p.player_id, score: s * 2 - 1 })}
+                        onClick = {async () => { await submit_rating(String(p.player_id), s * 2 - 1) }}
+                    />
+                    <span className = "absolute inset-0 left-1/2"
+                        onMouseEnter = {() => set_hovered({ player_id: p.player_id, score: s * 2 })}
+                        onClick = {async () => { await submit_rating(String(p.player_id), s * 2) }}
+                    />
+                </div>
+            )
+        }
+
+
+        player_rating_cards.push(
+            <div key = {p.player_id} className = "bg-gray-900 border border-purple-800 rounded-xl p-3">
+
+                <div className = "flex gap-3 items-stretch">
                     <div className = "w-28 h-28 bg-gray-800 rounded-lg flex items-center justify-center text-gray-600 text-2xl shrink-0">
                         {p.player_name.charAt(0)}
                     </div>
 
-                    <div>
+                    <div className = "flex flex-col justify-between flex-1">
                         <p className = "text-white text-base font-bold">{p.player_name}</p>
                         <p className = "text-gray-400 text-xs mt-0.5">
                             {p.min} MIN · {p.pts} PTS · {p.reb} REB · {p.ast} AST · {p.stl} STL · {p.blk} BLK
                         </p>
-                        <p className = "text-yellow-500 text-lg mt-0">{stars}</p>
-                        <p className = "text-orange-400 text-4xl font-bold">{avg.toFixed(1)}</p>
-                        <p className = "text-gray-500 text-xs">{votes} votes</p>
+                        <div className='flex mt-0' onMouseLeave={() => set_hovered(null)}>
+                            {star_ele}
+                        </div>
+                        <div className = "flex items-center justify-between mt-1">
+                            <div>
+                                <p className = "text-orange-400 text-4xl font-bold">{avg.toFixed(1)}</p>
+                                <p className = "text-gray-500 text-xs">{votes} votes</p>
+                            </div>
+                            <button
+                                className = "px-4 py-2 text-sm bg-orange-500 hover:bg-orange-600 text-white rounded-full font-medium transition-all"
+                                onClick = {() => {
+                                    if (expand_player_comm === p.player_id) {
+                                        set_expand_player_comm(null)
+                                    } else {
+                                        set_expand_player_comm(p.player_id)
+                                    }
+                                }}
+                            >
+                                {expand_player_comm === p.player_id ? 'Hide Comments' : 'View Comments'}
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <div className = "flex gap-3 mt-2">
-                    <button className = "px-4 py-2 text-sm border border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-white rounded-full font-medium">
-                        Rate Player
-                    </button>
-                    <button
-                        className = "px-4 py-2 text-sm border border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white rounded-full font-medium"
-                        onClick = {() => {
-
-                            if (expand_player_comm === p.player_id) {
-                                set_expand_player_comm(null) // hide comments
-                            } else {
-                                set_expand_player_comm(p.player_id)
-                            }
-
-                        }}
-                    >
-                        {expand_player_comm === p.player_id ? 'Hide Comments' : 'View Comments'}
-                    </button>
-                </div>
+                <TopComment player_id = {String(p.player_id)} />
 
                 {expand_player_comm === p.player_id && (
                     <div className = "mt-2 border-t border-gray-700 pt-3">
@@ -199,9 +246,13 @@ function GameDetail(){
     }
 
     return (
-        <div className = "pt-20">
+        <div
+            className = "pt-20 min-h-screen bg-cover bg-center bg-fixed"
+            style = {{ backgroundImage: `url(${get_team(game.home_team)!.arena_bg})` }}
+        >
+            <div className = "min-h-screen bg-black/75">
 
-            <div className = "w-full bg-gray-900 border-b border-gray-700 py-8 mb-4">
+            <div className = "w-full border-b border-gray-700 py-8 mb-4">
                 <div className = "w-full mx-auto px-3">
 
                     <div className = "flex items-center justify-center gap-3 mb-2">
@@ -322,6 +373,7 @@ function GameDetail(){
 
             </div>
 
+            </div>
         </div>
     )
 }
@@ -330,5 +382,7 @@ export default GameDetail
 
 
 // Next Version: Add top comments on surface of player cards
-// Next Version: Add rating feature
-// Next Next Version: Add photo background
+// Next Version: Add player avatars (Using API)
+
+
+/* Next Next Version: Add photo background (Finished by 2026-6-9, background set as home_team's arena) */
