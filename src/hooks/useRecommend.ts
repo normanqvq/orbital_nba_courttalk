@@ -32,8 +32,43 @@ export function useRecommend(){
                 }
             }
 
-            // check articles
+            
+            // Principle I: just show top 10 posts/articles for users who didn't select favor_teams
+            // Principle II: if fav_teams, add filter
+
+            let art_query = supabase.from('articles').select('*').order('created_time', { ascending: false }).limit(10)
+            let posts_query = supabase.from('posts').select('*').order('created_time', { ascending: false }).limit(10)
+
+            if (fav_teams.length > 0) {
+                art_query = art_query.overlaps('team_tags', fav_teams)
+                posts_query = posts_query.overlaps('team_tags', fav_teams)
+            }
+
+            const [art_res, posts_res] = await Promise.all([art_query, posts_query])
+
+            if (art_res.error) {
+                set_error(art_res.error.message)
+                set_loading(false)
+                return
+            }
+
+            if (posts_res.error) {
+                set_error(posts_res.error.message)
+                set_loading(false)
+                return
+            }
+
+            set_error(null)
+            set_reco_arts(art_res.data ?? [])
+            set_reco_posts(posts_res.data ?? [])
+            set_loading(false)
+            
+
 
         }
+        fetch_reco()
     },[])
+    return { reco_arts, reco_posts, loading, error }
 }
+
+//Challenging: Add personal recommendation by finding their favored articles/posts(implicit)
