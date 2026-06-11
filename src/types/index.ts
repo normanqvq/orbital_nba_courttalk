@@ -100,6 +100,7 @@ export interface reports{
     resolved_by: string | null
     resolved_at: string | null
     created_at: string
+    details: string | null
 }
 
 export interface comment_likes{

@@ -190,6 +190,7 @@ create table reports (
     status text not null default 'pending' check (status in ('pending', 'resolved', 'dismissed')),
     resolved_by uuid references profiles(id),
     resolved_at timestamptz,
+    details text,
     created_at timestamptz not null default now(),
     unique (reporter_id, target_type, target_id) -- same person can't report same thing twice
 );
