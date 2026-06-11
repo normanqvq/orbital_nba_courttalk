@@ -172,8 +172,27 @@ create table chat_msg_hides (
     primary key (user_id, msg_id)
 );
 
+-- admin hide content without damage data
+alter table posts add column is_deleted boolean not null default false;
+alter table articles add column is_deleted boolean not null default false;
+alter table comments add column is_deleted boolean not null default false;
+
 -- faster comments under one game/post/article
 create index idx_comments_target on comments (target_type, target_id);
+
+-- user reports on posts/comments/articles; admin can review
+create table reports (
+    id uuid primary key default gen_random_uuid(),
+    reporter_id uuid not null references profiles(id) on delete cascade,
+    target_type text not null check (target_type in ('post', 'comment', 'article')),
+    target_id uuid not null,
+    reason text not null check (reason in ('spam', 'abuse', 'off_topic', 'other')),
+    status text not null default 'pending' check (status in ('pending', 'resolved', 'dismissed')),
+    resolved_by uuid references profiles(id),
+    resolved_at timestamptz,
+    created_at timestamptz not null default now(),
+    unique (reporter_id, target_type, target_id) -- same person can't report same thing twice
+);
 
 -- when signup: add profile row
 create or replace function handle_new_user()

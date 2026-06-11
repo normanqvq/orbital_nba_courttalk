@@ -196,6 +196,41 @@ create policy "Users can update own files"
 on storage.objects for update
 using (bucket_id = 'avatars' and auth.uid()::text = (storage.foldername(name))[1]);
 
+-- admin soft delete: set is_deleted = true instead of hard delete
+create policy "Admins can update posts"
+on posts for update
+using (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+create policy "Admins can update articles"
+on articles for update
+using (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+create policy "Admins can update comments"
+on comments for update
+using (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+-- reports: users submit their own; admin reviews all
+alter table reports enable row level security;
+
+create policy "Users can submit reports"
+on reports for insert
+with check (auth.uid() = reporter_id);
+
+create policy "Users can view own reports"
+on reports for select
+using (auth.uid() = reporter_id);
+
+create policy "Admins can view all reports"
+on reports for select
+using (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+create policy "Admins can resolve reports"
+on reports for update
+using (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+grant select on reports to anon;
+grant select, insert, update on reports to authenticated;
+
 grant usage on schema public to service_role;
 grant select, insert, update on table public.games to service_role;
 grant select, insert, update on table public.game_stats to service_role; -- as updates in table,must use public.

@@ -43,6 +43,7 @@ export interface posts{
     is_pinned: boolean
     is_hot: boolean
     tags: string[] | null
+    is_deleted: boolean
 }
 
 
@@ -65,6 +66,7 @@ export interface articles{
     is_hot: boolean
     is_pinned: boolean
     tags: string[] | null
+    is_deleted: boolean
 }
 
 export interface player_ratings{
@@ -85,6 +87,19 @@ export interface comments{
     created_at: string
     profiles?: { username: string; avatar_url?: string | null }
     parent_id: string | null
+    is_deleted: boolean
+}
+
+export interface reports{
+    id: string
+    reporter_id: string
+    target_type: 'post' | 'comment' | 'article'
+    target_id: string
+    reason: 'spam' | 'abuse' | 'off_topic' | 'other'
+    status: 'pending' | 'resolved' | 'dismissed'
+    resolved_by: string | null
+    resolved_at: string | null
+    created_at: string
 }
 
 export interface comment_likes{
