@@ -37,7 +37,7 @@ export function useReports(opts?: reports_opt){
         const channel = supabase.channel('realtime_reports').on('postgres_changes',
             { event: '*', schema: 'public', table: 'reports'},
             () => { fetch_reports() }
-        )
+        ).subscribe()
 
         return () => { supabase.removeChannel(channel) }
 
@@ -45,16 +45,17 @@ export function useReports(opts?: reports_opt){
 
 
     // Users submit reports
-    async function submit_report(target_type: string, target_id: string, reason?: string) {
+    async function submit_report(target_type: string, target_id: string, reason: string, details?: string) {
         const { data: auth_data } = await supabase.auth.getUser()
 
-        if (!auth_data) {
+        if (!auth_data.user) {
             return { success: false }
         }
 
         const { error: sub_err } = await supabase.from('reports').insert({
             reporter_id: auth_data.user?.id,
-            target_type, target_id, reason
+            target_type, target_id, reason,
+            details: details ?? null
         })
 
         if (sub_err) {
@@ -64,5 +65,57 @@ export function useReports(opts?: reports_opt){
         return { success: true }
     }
 
-    
+    async function resolve_report(report_id: string, target_type: string, target_id: string) {
+        const { data: auth_data } = await supabase.auth.getUser()
+
+        if (!auth_data.user) {
+            return { success: false }
+        }
+
+        let tbl_name = 'posts'
+        if (target_type === 'comment') tbl_name = 'comments'
+        if (target_type === 'article') tbl_name = 'articles'
+
+        const { error: del_err } = await supabase.from(tbl_name).update({ is_deleted: true }).eq('id', target_id)
+
+        if (del_err) {
+            console.error(del_err.message)
+            return { success: false }
+        }
+
+        const { error: res_err } = await supabase.from('reports').update({
+            status: 'resolved',
+            resolved_by: auth_data.user?.id,
+            resolved_at: new Date().toISOString()
+        }).eq('id', report_id)
+
+        if (res_err) {
+            return { success: false }
+        }
+
+        return { success: true }
+
+    }
+
+    async function dismiss_report(report_id: string){
+        const { data: auth_data } = await supabase.auth.getUser()
+
+        if (!auth_data.user) {
+            return { success: false }
+        }
+
+        const { error : dis_err } = await supabase.from('reports').update({
+            status: 'dismissed',
+            resolved_by: auth_data.user.id,
+            resolved_at: new Date().toISOString()
+        }).eq('id', report_id)
+
+        if (dis_err) {
+            return { success: false }
+        }
+
+        return { success: true }
+    }
+
+    return { resolve_report, loading, error, submit_report, reports: report, dismiss_report}
 }
