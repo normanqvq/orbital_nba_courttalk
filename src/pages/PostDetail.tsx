@@ -118,7 +118,7 @@ const { post, loading, error } = usePost(postId)
             <img
               src={post.image_url}
               alt={post.title}
-              className="mb-6 w-full h-48 object-cover rounded-lg"
+              className="mb-6 w-full h-full object-cover rounded-lg"
             />
 
 

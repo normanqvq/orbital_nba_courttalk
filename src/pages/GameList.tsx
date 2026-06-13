@@ -52,7 +52,7 @@ export function GameList() {
     )
 }
 
-function GameCard({ game }: { game: games }) {
+export function GameCard({ game }: { game: games }) {
 
     function get_team(full_name: string) {
         for (let i = 0; i < TeamLogos.length; i++) {
@@ -75,7 +75,7 @@ function GameCard({ game }: { game: games }) {
 
                 <div className="flex flex-col items-center justify-center w-20 shrink-0">
                     <p className="text-sm text-zinc-400">Time</p>
-                    <p className="text-xl font-bold text-white">{time}</p>
+                    <p className="text-md font-bold text-white">{time}</p>
                 </div>
 
                 <div className="flex flex-col flex-1 gap-3">
@@ -97,14 +97,14 @@ function GameCard({ game }: { game: games }) {
 }
 
 
-type TeamLineProps = {
+export type TeamLineProps = {
     city: string
     image: string
     name: string
     score: number 
 }
 
-function TeamLine({ city, image, name, score }: TeamLineProps) {
+export function TeamLine({ city, image, name, score }: TeamLineProps) {
     return (
         
         <div className="grid grid-cols-[56px_1fr_auto] items-center gap-4">

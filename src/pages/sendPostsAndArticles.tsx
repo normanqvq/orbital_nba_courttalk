@@ -153,7 +153,7 @@ export function SendRead(){
 
                         {img_url ? (
                             <label htmlFor = "post_img_input" className = "cursor-pointer block"> {/* can change photos by click now one */}
-                                <img src = {img_url} className = "w-full h-36 object-cover rounded-lg" />
+                                <img src = {img_url} className = "w-full h-full object-cover rounded-lg" />
                             </label>
                         ) : (
                             <label htmlFor = "post_img_input"
