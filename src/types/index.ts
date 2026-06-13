@@ -101,6 +101,7 @@ export interface reports{
     resolved_at: string | null
     created_at: string
     details: string | null
+    reporter?: { username: string; avatar_url: string | null }
 }
 
 export interface comment_likes{

@@ -19,7 +19,10 @@ export function useReports(opts?: reports_opt){
         async function fetch_reports(){
             set_loading(true)
 
-            const { data, error: fetch_err } = await supabase.from('reports').select('*').eq('status', 'pending').order('created_at', { ascending: false })
+            const { data, error: fetch_err } = await supabase
+                .from('reports')
+                .select('*, reporter:profiles!reporter_id(username, avatar_url)')
+                .order('created_at', { ascending: false })
 
             if (fetch_err) {
                 set_error(fetch_err.message)
