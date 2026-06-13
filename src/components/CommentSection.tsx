@@ -319,6 +319,7 @@ function CommentSection({target_id, target_type} : comment_sec){
 
 
     return(
+    <>
         <div className = "mt-6">
             <h3 className = "text-white text-lg font-bold mb-4">{comment.length} Comments</h3>
 
@@ -357,17 +358,20 @@ function CommentSection({target_id, target_type} : comment_sec){
                 {comment_list}
             </div>
 
-            {report_target && (
-                <ReportModal
-                    target_type = "comment"
-                    target_id = {report_target}
-                    on_off = {() => set_report_target(null)}
-                />
-            )}
         </div>
+
+        {report_target && (
+            <ReportModal
+                target_type = "comment"
+                target_id = {report_target!}
+                on_off = {() => set_report_target(null)}
+            />
+        )}
+    </>
     )
 }
 
 export default CommentSection
 
 // Next Next version in M2/3 : Add avatar, if no avatar, then first letter+ orange bas
+// Finished by milestone2(already done)

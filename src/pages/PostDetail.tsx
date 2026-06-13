@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { ThumbsUp, MessageCircle, Share2, ArrowLeft } from "lucide-react"
+import { ThumbsUp, MessageCircle, Share2, ArrowLeft, AlertTriangle } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 import CommentSection from "../components/CommentSection"
+import ReportModal from "../components/ReportModal"
 import { usePost } from "../hooks/usePostDetail"
 
 const baseStyle = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-lg font-medium tracking-wide transition"
@@ -60,6 +61,7 @@ export function ActionBar({likes, comments, shares}: {likes: number, comments: n
 export default function PostDetail() {
 const { postId } = useParams()
 const { post, loading, error } = usePost(postId)
+const [show_report, set_show_report] = useState(false)
 
   if (loading) {
     return <main className="min-h-screen bg-black pt-[120px] px-6 text-white">Loading...</main>
@@ -90,7 +92,9 @@ const { post, loading, error } = usePost(postId)
                     Back
               </Link>
 
-              
+              <button onClick={() => set_show_report(true)} className="text-gray-500 hover:text-red-400 transition">
+                <AlertTriangle size={18} />
+              </button>
             </div>
 
           <div className="mb-4 flex items-center gap-3 text-sm text-white/90">
@@ -147,7 +151,13 @@ const { post, loading, error } = usePost(postId)
           shares={post.num_of_shares}
         />
 
-      
+      {show_report && (
+        <ReportModal
+          target_type="post"
+          target_id={post.id}
+          on_off={() => set_show_report(false)}
+        />
+      )}
     </main>
     
   )
