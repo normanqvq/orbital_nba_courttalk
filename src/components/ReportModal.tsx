@@ -36,11 +36,38 @@ function ReportModal (p: report_modal) {
         }
     }
 
+    const cards = []
+
+    for (let i = 0; i < reasons.length; i++) {
+        const r = reasons[i]
+        const is_sel = sel_reason === r.value
+
+        cards.push(
+            <div key = {r.value}
+                onClick = {() => set_sel_reason(r.value)}
+                className = {`flex items-center gap-3 p-3 rounded-xl cursor-pointer border ${is_sel ? 'border-red-400 bg-red-950/40' : 'border-gray-700 bg-gray-800/50'}`}>
+
+                <div className = {`p-2 rounded-lg shrink-0 ${is_sel ? 'bg-red-500' : 'bg-gray-700'}`}>
+                    {r.icon}
+                </div>
+
+                <div className = "flex-1">
+                    <p className = "text-white font-semibold text-sm">{r.label}</p>
+                    <p className = "text-gray-400 text-sm">{r.dsc}</p>
+                </div>
+
+                <div className = {`w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center ${is_sel ? 'border-red-400' : 'border-gray-600'}`}>
+                    {is_sel && <div className = "w-2.5 h-2.5 rounded-full bg-orange-500" />}
+                </div>
+
+            </div>
+        )
+    }
+
     return (
         <div className = "fixed inset-0 z-50 bg-black/60 flex items-center justify-center">
             <div className = "bg-black border border-red-600 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
 
-                {/* Header */}
                 <div className = "flex gap-3 p-4 border-b border-gray-700">
 
                     <div className = "w-10 h-10 rounded-full bg-red-600/30 flex items-center justify-center shrink-0">
@@ -58,45 +85,14 @@ function ReportModal (p: report_modal) {
 
                 </div>
 
-                {/* show Report reasons */}
                 <div className='p-4 flex flex-col gap-2'>
                     <p className='text-white font-semibold text-sm'>Why are you reporting this?</p>
 
-                    {(() => {
-                        const cards = []
-
-                        for (let i = 0; i < reasons.length; i++) {
-                            const r = reasons[i]
-                            const is_sel = sel_reason === r.value
-
-                            cards.push(
-                                <div key = {r.value}
-                                    onClick = {() => set_sel_reason(r.value)}
-                                    className = {`flex items-center gap-3 p-3 rounded-xl cursor-pointer border ${is_sel ? 'border-red-400 bg-red-950/40' : 'border-gray-700 bg-gray-800/50'}`}>
-
-                                    <div className = {`p-2 rounded-lg shrink-0 ${is_sel ? 'bg-red-500' : 'bg-gray-700'}`}>
-                                        {r.icon}
-                                    </div>
-
-                                    <div className = "flex-1">
-                                        <p className = "text-white font-semibold text-sm">{r.label}</p>
-                                        <p className = "text-gray-400 text-sm">{r.dsc}</p>
-                                    </div>
-
-                                    <div className = {`w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center ${is_sel ? 'border-red-400' : 'border-gray-600'}`}>
-                                        {is_sel && <div className = "w-2.5 h-2.5 rounded-full bg-orange-500" />}
-                                    </div>
-
-                                </div>
-                            )
-                        }
-                        return cards
-                    })()}
+                    {cards}
 
 
                 </div>
 
-                {/* Details add */}
                 <div className='px-4 pb-4'>
                     <p className='text-white/60 text-sm mb-2'>Additional details<span className='text-gray-500'>(optional)</span></p>
                     
