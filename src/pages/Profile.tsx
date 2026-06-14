@@ -7,7 +7,7 @@ import type { posts } from '../types'
 import EditProfile from '../components/EditProfileModal'
 
 
-import { Pencil, Calendar, Star, MessageSquare, FileText, Pin, Users, Eye, ThumbsUp, TrendingUp } from 'lucide-react'
+import { Pencil, Calendar, Star, MessageSquare, FileText, Pin, Users, Eye, ThumbsUp, TrendingUp, ShieldAlert } from 'lucide-react'
 
 // rating row with the joined game info from supabase
 interface rt_in_game {
@@ -370,18 +370,27 @@ function Profile(){
                             )}
                         </div>
 
-                        {/* Edit Button */}
-                        <button className='flex items-center gap-2 border border-gray-600 text-white px-4 py-2 rounded-lg text-sm hover:border-orange-500'
-                            onClick = {() => {
-                                set_edit_username(username)
-                                set_edit_team1(favor_team1)
-                                set_edit_team2(favor_team2)
-                                set_edit_banner_color(banner_color)
-                                set_show_modal(true)
-                            }}>
-                            <Pencil size = {14}/>
-                            Edit Profile
-                        </button>
+                        <div className = "flex gap-3">
+                            {is_admin && (
+                                <button className = "flex items-center gap-2 border border-red-700 text-red-300 px-4 py-2 rounded-lg text-sm hover:border-red-400 hover:text-red-200"
+                                    onClick = {() => navi('/admin/moderation')}>
+                                    <ShieldAlert size = {14}/>
+                                    Review Reports
+                                </button>
+                            )}
+
+                            <button className='flex items-center gap-2 border border-gray-600 text-white px-4 py-2 rounded-lg text-sm hover:border-orange-500'
+                                onClick = {() => {
+                                    set_edit_username(username)
+                                    set_edit_team1(favor_team1)
+                                    set_edit_team2(favor_team2)
+                                    set_edit_banner_color(banner_color)
+                                    set_show_modal(true)
+                                }}>
+                                <Pencil size = {14}/>
+                                Edit Profile
+                            </button>
+                        </div>
                     </div>
 
                     {/* User Info under Avatar */}

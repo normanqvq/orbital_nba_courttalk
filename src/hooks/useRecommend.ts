@@ -18,7 +18,7 @@ export function useRecommend(){
             const fav_teams : string[] = []
 
             if (user) {
-                // Principle I: directly fetch fav_teams in profile
+                // explicit recommend: use fav teams from profile first
                 const { data: reco_me } = await supabase.from('profiles').select('favorite_team1, favorite_team2').eq('id', user.id).single()
 
                 if (reco_me) {
@@ -31,7 +31,7 @@ export function useRecommend(){
                     }
                 }
 
-                // Principle II: implicit recommendation from comment history
+                // implicit recommend: also check teams from my comment history
                 const { data: art_coms } = await supabase.from('comments').select('target_id').eq('user_id', user.id).eq('target_type', 'article')
                 const { data: post_coms } = await supabase.from('comments').select('target_id').eq('user_id', user.id).eq('target_type', 'post')
 
@@ -87,7 +87,7 @@ export function useRecommend(){
                     }
                 }
 
-                // get top 3 freq teams, push into fav_teams (no duplicates)
+                // get top 3 freq teams, no repeated fav teams
                 for (let i = 0; i < 3; i++) {
                     let best_team = ""
                     let best_cnt = 0
@@ -105,7 +105,7 @@ export function useRecommend(){
                 }
             }
 
-            // use implicit + explicit, recommend in both ways
+            // use explicit + implicit teams together
             let art_query = supabase.from('articles').select('*').order('created_time', { ascending: false }).limit(10)
             let posts_query = supabase.from('posts').select('*').order('created_time', { ascending: false }).limit(10)
 
@@ -141,4 +141,3 @@ export function useRecommend(){
     },[])
     return { reco_arts, reco_posts, loading, error }
 }
-
