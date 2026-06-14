@@ -7,7 +7,7 @@ import type { posts } from '../types'
 import EditProfile from '../components/EditProfileModal'
 
 
-import { Pencil, Calendar, Star, MessageSquare, FileText, Pin, Users, Eye, ThumbsUp, TrendingUp } from 'lucide-react'
+import { Pencil, Calendar, Star, MessageSquare, FileText, Pin, Users, Eye, ThumbsUp, TrendingUp, ShieldAlert } from 'lucide-react'
 
 // rating row with the joined game info from supabase
 interface rt_in_game {
@@ -258,6 +258,91 @@ function Profile(){
         team_choices.push(<option key = {abbr} value = {abbr}>{team.name}</option>)
     }
 
+    const rt_cards = []
+    for (let i = 0; i < rt_list.length; i++){
+        const rt = rt_list[i]
+        const player_name = name_map[parseInt(rt.player_id)] || 'Unknown'
+        const date = rt.games.scheduled_at.slice(0, 10)
+        const matchup = `${rt.games.home_team} vs ${rt.games.away_team}`
+
+        // score badge color
+        let badge_color = 'bg-red-600'
+        if (rt.score >= 8) {
+            badge_color = 'bg-green-600'
+        } else if (rt.score >= 6) {
+            badge_color = 'bg-yellow-600'
+        }
+
+        rt_cards.push(
+            <div key = {rt.id}
+                className = "flex items-center gap-4 bg-gray-900 border border-gray-700 rounded-xl p-4 cursor-pointer hover:border-orange-500"
+                onClick = {() => navi(`/scores/${rt.games.id}`)}>
+
+                
+                <div className = {`${badge_color} w-12 h-12 rounded-lg flex items-center justify-center`}>
+                    <span className = "text-white font-bold">{rt.score}</span>
+                </div>
+
+                {/* Player + matchup */}
+                <div className = "flex-1">
+                    <p className = "text-white font-semibold">{player_name}</p>
+                    <p className = "text-gray-400 text-sm">{matchup}</p>
+                </div>
+
+                
+                <span className = "text-gray-500 text-sm">{date}</span>
+            </div>
+        )
+    }
+
+    if (rt_cards.length === 0){
+        rt_cards.push(<p key = "empty" className = "text-gray-500 text-center py-8">No ratings yet.</p>)
+    }
+
+    const post_cards = []
+    for (let i = 0; i < posts_list.length; i++){
+        const post = posts_list[i]
+
+        post_cards.push(
+            <div key = {post.id}
+                className = "flex gap-4 bg-gray-900 border border-gray-700 rounded-xl p-4 cursor-pointer hover:border-orange-500"
+                onClick = {() => navi(`/forum/${post.id}`)}>
+
+                
+                {post.image_url && (
+                    <img src = {post.image_url} className = "w-20 h-20 rounded-lg object-cover" />
+                )}
+
+                {/* Content */}
+                <div className = "flex-1">
+
+                    {/* Hot Pinned */}
+                    <div className = "flex gap-2 mb-1">
+                        <span className = "text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">post</span>
+                        {post.is_hot && <span className = "text-xs bg-orange-900 text-orange-400 px-2 py-0.5 rounded"><TrendingUp size = {12}/>Hot</span>}
+                        {post.is_pinned && <span className = "text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded"><Pin size = {12}/>Pinned</span>}
+                    </div>
+
+                    <p className = "text-white font-semibold">{post.title}</p>
+                    <p className = "text-gray-400 text-sm line-clamp-2">{post.body}</p>
+
+                    {/* stats in Bottom */}
+                    <div className = "flex items-center gap-4 text-gray-500 text-xs mt-2">
+                        <span>{post.author_name}</span>
+                        <span>{post.created_time.slice(0, 10)}</span>
+                        <span className='flex items-center gap-1'><MessageSquare size = {12} />{post.num_of_comments}</span>
+                        <span className='flex items-center gap-1'><Eye size = {12}/> {post.num_of_views}</span>
+                        <span className='flex items-center gap-1'><ThumbsUp size = {12}/> {post.num_of_likes}</span>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    if (post_cards.length === 0){
+        post_cards.push(<p key = "empty" className = "text-gray-500 text-center py-8">No posts yet.</p>)
+    }
+
     return(
         <div className = "min-h-screen bg-gray-950 pb-10">
             <div className = "max-w-3xl mx-auto">
@@ -285,18 +370,27 @@ function Profile(){
                             )}
                         </div>
 
-                        {/* Edit Button */}
-                        <button className='flex items-center gap-2 border border-gray-600 text-white px-4 py-2 rounded-lg text-sm hover:border-orange-500'
-                            onClick = {() => {
-                                set_edit_username(username)
-                                set_edit_team1(favor_team1)
-                                set_edit_team2(favor_team2)
-                                set_edit_banner_color(banner_color)
-                                set_show_modal(true)
-                            }}>
-                            <Pencil size = {14}/>
-                            Edit Profile
-                        </button>
+                        <div className = "flex gap-3">
+                            {is_admin && (
+                                <button className = "flex items-center gap-2 border border-red-700 text-red-300 px-4 py-2 rounded-lg text-sm hover:border-red-400 hover:text-red-200"
+                                    onClick = {() => navi('/admin/moderation')}>
+                                    <ShieldAlert size = {14}/>
+                                    Review Reports
+                                </button>
+                            )}
+
+                            <button className='flex items-center gap-2 border border-gray-600 text-white px-4 py-2 rounded-lg text-sm hover:border-orange-500'
+                                onClick = {() => {
+                                    set_edit_username(username)
+                                    set_edit_team1(favor_team1)
+                                    set_edit_team2(favor_team2)
+                                    set_edit_banner_color(banner_color)
+                                    set_show_modal(true)
+                                }}>
+                                <Pencil size = {14}/>
+                                Edit Profile
+                            </button>
+                        </div>
                     </div>
 
                     {/* User Info under Avatar */}
@@ -372,99 +466,13 @@ function Profile(){
                     {active_tab === 'ratings' && (
                         <div className = "flex flex-col gap-3">
 
-                            {(() => {
-                                const cards = []
-                                for (let i = 0; i < rt_list.length; i++){
-                                    const rt = rt_list[i]
-                                    const player_name = name_map[parseInt(rt.player_id)] || 'Unknown'
-                                    const date = rt.games.scheduled_at.slice(0, 10)
-                                    const matchup = `${rt.games.home_team} vs ${rt.games.away_team}`
-
-                                    // score badge color
-                                    let badge_color = 'bg-red-600'
-                                    if (rt.score >= 8) {
-                                        badge_color = 'bg-green-600'
-                                    } else if (rt.score >= 6) {
-                                        badge_color = 'bg-yellow-600'
-                                    }
-
-                                    cards.push(
-                                        <div key = {rt.id}
-                                            className = "flex items-center gap-4 bg-gray-900 border border-gray-700 rounded-xl p-4 cursor-pointer hover:border-orange-500"
-                                            onClick = {() => navi(`/scores/${rt.games.id}`)}>
-
-                                            
-                                            <div className = {`${badge_color} w-12 h-12 rounded-lg flex items-center justify-center`}>
-                                                <span className = "text-white font-bold">{rt.score}</span>
-                                            </div>
-
-                                            {/* Player + matchup */}
-                                            <div className = "flex-1">
-                                                <p className = "text-white font-semibold">{player_name}</p>
-                                                <p className = "text-gray-400 text-sm">{matchup}</p>
-                                            </div>
-
-                                            
-                                            <span className = "text-gray-500 text-sm">{date}</span>
-                                        </div>
-                                    )
-                                }
-                                if (cards.length === 0){
-                                    cards.push(<p key = "empty" className = "text-gray-500 text-center py-8">No ratings yet.</p>)
-                                }
-
-                                return cards
-                            })()}
+                            {rt_cards}
                         </div>
                     )}
 
                     {active_tab === 'posts' && (
                         <div className = "flex flex-col gap-3">
-                            {(() => {
-                                const cards = []
-                                for (let i = 0; i < posts_list.length; i++){
-                                    const post = posts_list[i]
-
-                                    cards.push(
-                                        <div key = {post.id}
-                                            className = "flex gap-4 bg-gray-900 border border-gray-700 rounded-xl p-4 cursor-pointer hover:border-orange-500"
-                                            onClick = {() => navi(`/forum/${post.id}`)}>
-
-                                            
-                                            {post.image_url && (
-                                                <img src = {post.image_url} className = "w-20 h-20 rounded-lg object-cover" />
-                                            )}
-
-                                            {/* Content */}
-                                            <div className = "flex-1">
-
-                                                {/* Hot Pinned */}
-                                                <div className = "flex gap-2 mb-1">
-                                                    <span className = "text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">post</span>
-                                                    {post.is_hot && <span className = "text-xs bg-orange-900 text-orange-400 px-2 py-0.5 rounded"><TrendingUp size = {12}/>Hot</span>}
-                                                    {post.is_pinned && <span className = "text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded"><Pin size = {12}/>Pinned</span>}
-                                                </div>
-
-                                                <p className = "text-white font-semibold">{post.title}</p>
-                                                <p className = "text-gray-400 text-sm line-clamp-2">{post.body}</p>
-
-                                                {/* stats in Bottom */}
-                                                <div className = "flex items-center gap-4 text-gray-500 text-xs mt-2">
-                                                    <span>{post.author_name}</span>
-                                                    <span>{post.created_time.slice(0, 10)}</span>
-                                                    <span className='flex items-center gap-1'><MessageSquare size = {12} />{post.num_of_comments}</span>
-                                                    <span className='flex items-center gap-1'><Eye size = {12}/> {post.num_of_views}</span>
-                                                    <span className='flex items-center gap-1'><ThumbsUp size = {12}/> {post.num_of_likes}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )
-                                }
-                                if (cards.length === 0){
-                                    cards.push(<p key = "empty" className = "text-gray-500 text-center py-8">No posts yet.</p>)
-                                }
-                                return cards
-                            })()}
+                            {post_cards}
                         </div>
                     )}
 
@@ -527,3 +535,4 @@ function Profile(){
 export default Profile
 
 // Next Version: Add admin profile -- bit different with users'
+// Next next version: Add "Moderation button" to check moderation: for admins.

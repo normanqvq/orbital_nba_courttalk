@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useComments } from '../hooks/useComments'
 import { useAuth } from '../hooks/useAuth'
 import type { comments } from '../types'
-import { ThumbsUp, Filter } from 'lucide-react'
+import { ThumbsUp, Filter, AlertTriangle } from 'lucide-react'
+import ReportModal from './ReportModal'
 
 interface comment_sec{
     target_id : string
@@ -37,6 +38,7 @@ function CommentSection({target_id, target_type} : comment_sec){
     const [reply_to, set_reply_to] = useState<string | null>(null) // which comment we're replying to
     const [reply_input, set_reply_input] = useState("")
     const [sort_mode, set_sort_mode] = useState<'top' | 'latest'>('latest')
+    const [report_target, set_report_target] = useState<string | null>(null)
 
     async function handle_submit(){
         if (input.trim() === '') return
@@ -199,6 +201,12 @@ function CommentSection({target_id, target_type} : comment_sec){
                             </button>
                         )}
 
+                        {user && (
+                            <button onClick = {() => set_report_target(c.id)} className = "text-gray-500 hover:text-gray-300 text-sm ml-2">
+                                <AlertTriangle size = {14} />
+                            </button>
+                        )}
+
                     </div>
 
                     {/* reply input box */}
@@ -311,6 +319,7 @@ function CommentSection({target_id, target_type} : comment_sec){
 
 
     return(
+    <>
         <div className = "mt-6">
             <h3 className = "text-white text-lg font-bold mb-4">{comment.length} Comments</h3>
 
@@ -348,10 +357,21 @@ function CommentSection({target_id, target_type} : comment_sec){
             <div className = "max-h-88 overflow-y-auto">
                 {comment_list}
             </div>
+
         </div>
+
+        {report_target && (
+            <ReportModal
+                target_type = "comment"
+                target_id = {report_target!}
+                on_off = {() => set_report_target(null)}
+            />
+        )}
+    </>
     )
 }
 
 export default CommentSection
 
 // Next Next version in M2/3 : Add avatar, if no avatar, then first letter+ orange bas
+// Finished by milestone2(already done)

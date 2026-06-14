@@ -27,11 +27,32 @@ interface edit_modal {
 }
 
 function EditProfile(p_data: edit_modal) {
+    const cards = []
+    const entries = Object.entries(p_data.banner_presets)
+
+    for (let i = 0; i < entries.length; i++) {
+        const key = entries[i][0]
+        const preset = entries[i][1]
+        let select = false
+        if (p_data.edit_banner_color === key) {
+            select = true
+        }
+
+        cards.push(
+            <div key = {key}
+                className = {`h-20 bg-linear-to-r ${preset.css} rounded-lg cursor-pointer flex items-end p-2 ${select ? 'ring-2 ring-orange-400' : ''}`}
+                onClick = {() => p_data.set_edit_banner_color(key)}>
+                <span className='text-white text-xs font-semibold'>{preset.label}</span>
+            
+            </div>
+        )
+    }
+
     return(
         <div className = "fixed inset-0 z-50 bg-black/60 flex items-center justify-center">
             <div className = "bg-gray-900 rounded-2xl p-6 w-full max-w-lg">
 
-                {/* Title */}
+                {/* modal title && close btn */}
                 <div className = "flex justify-between items-center mb-4">
                     <h2 className = "text-white text-xl font-bold">Edit Profile</h2>
                     <button onClick = {p_data.close} className = "text-gray-400 hover:text-white">
@@ -41,10 +62,9 @@ function EditProfile(p_data: edit_modal) {
                 </div>
 
 
-                {/* Upload Avatar */}
+                {/*  upload avatar */}
                 <div className = "flex items-center gap-4 mb-4">
 
-                    {/* See current avatar */}
                     <div className = "w-16 h-16 rounded-full bg-gray-700 flex items-center justify-center overflow-hidden">
                         {p_data.avatar_url ? (
                             <img src = {p_data.avatar_url} className = "w-full h-full object-cover" />
@@ -55,7 +75,6 @@ function EditProfile(p_data: edit_modal) {
                         )}
                     </div>
 
-                    {/* show upload file */}
                     <input type = "file" accept = "image/*" className = "hidden"
                         id = "avatar_input"
                         onChange = {(e) => {
@@ -71,7 +90,7 @@ function EditProfile(p_data: edit_modal) {
                     </label>
                 </div>
 
-                {/* Username */}
+                
                 <div className = "mb-4">
                     <label className = "text-white text-sm font-bold mb-1 block">Username</label>
                     <input
@@ -82,7 +101,7 @@ function EditProfile(p_data: edit_modal) {
                     />
                 </div>
 
-                {/* favor_teams 1 & 2 */}
+                {/* favor_team 1 && 2 */}
                 <div className='grid grid-cols-2 gap-4 mb-4'>
                     <div>
                         <label className='text-white text-sm font-bold mb-1 block'>Favorite Team 1</label>
@@ -107,36 +126,16 @@ function EditProfile(p_data: edit_modal) {
                     </div>
                 </div>
 
-                {/* Default banner select --> 6 colors */}
+                {/* choose banner in 6 types */}
                 <div className='mb-4'>
                     <label className='text-white text-sm font-bold mb-2 block'>Profile Banner</label>
                     <div className='grid grid-cols-3 gap-3'>
-                        {(() => {
-                            const cards = []
-                            const entries = Object.entries(p_data.banner_presets)
-
-                            for (let i = 0; i < entries.length; i++) {
-                                const key = entries[i][0]
-                                const preset = entries[i][1]
-                                let select = false
-                                if (p_data.edit_banner_color === key) {
-                                    select = true
-                                }
-                                cards.push(
-                                    <div key = {key}
-                                        className = {`h-20 bg-linear-to-r ${preset.css} rounded-lg cursor-pointer flex items-end p-2 ${select ? 'ring-2 ring-orange-400' : ''}`}
-                                        onClick = {() => p_data.set_edit_banner_color(key)}>
-                                        <span className='text-white text-xs font-semibold'>{preset.label}</span>
-                                    
-                                    </div>
-                                )
-                            }
-                            return cards
-                        })()} {/* immediately work func structure */}
+                        {cards}
                     </div>
                 </div>
 
                 
+                {/* or own image */}
                 <div className='mb-4'>
                     <input type='file' accept='image/*' className='hidden' id='banner_input'
                         onChange = {(e) => {
@@ -150,7 +149,7 @@ function EditProfile(p_data: edit_modal) {
 
                 </div>
 
-                {/* Cancel && Save changes */}
+                
                 <div className = "flex justify-end gap-3">
                         <button onClick = {p_data.close} className='px-4 py-2 text-white border border-gray-600 rounded-lg hover:border-white'>
                             Cancel
