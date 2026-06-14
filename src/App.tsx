@@ -13,6 +13,7 @@ import Teams from './pages/Teams'
 import TeamHomePage from './pages/TeamHomePage'
 import SamplePostDetail from './pages/PostDetail'
 import SendRead from './pages/sendPostsAndArticles'
+import AdminModeration from './pages/AdminModeration'
 
 
 function App() {
@@ -34,7 +35,7 @@ function App() {
         <Route path="/forum/:postId" element={<SamplePostDetail />} />
         <Route path="/chat/:teamAbbr" element={<ChatRoom />} />
         <Route path="/team/:teamAbbr" element={<TeamHomePage />} />
-       
+        <Route path="/admin/moderation" element={<AdminModeration />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
