@@ -10,7 +10,7 @@ export function useArticle(article_id: string | undefined) {
     const [error, set_error] = useState<string | null>(null)
 
     useEffect(() => {
-        async function fetch_post() {
+        async function fetch_arts() {
             set_loading(true)
             set_error(null)
 
@@ -44,11 +44,11 @@ export function useArticle(article_id: string | undefined) {
             }
         }
 
-        fetch_post()
+        fetch_arts()
 
         
         const channel = supabase.channel('realtime_articles').on('postgres_changes', { event: '*', schema: 'public', table: 'articles' },
-            () => { fetch_post() }
+            () => { fetch_arts() }
         ).subscribe()
 
         return () => {
