@@ -14,6 +14,7 @@ import TeamHomePage from './pages/TeamHomePage'
 import SamplePostDetail from './pages/PostDetail'
 import SendRead from './pages/sendPostsAndArticles'
 import AdminModeration from './pages/AdminModeration'
+import ArticleDetail from './pages/ArticleDetail'
 
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
         <Route path="/forum" element={<Forum />} />
         <Route path="/forum/new" element={<SendRead />} />
         <Route path="/forum/:postId" element={<SamplePostDetail />} />
+        <Route path="/articles/:article_id" element={<ArticleDetail />} />
         <Route path="/chat/:teamAbbr" element={<ChatRoom />} />
         <Route path="/team/:teamAbbr" element={<TeamHomePage />} />
         <Route path="/admin/moderation" element={<AdminModeration />} />
