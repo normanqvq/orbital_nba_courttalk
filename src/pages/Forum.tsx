@@ -1,4 +1,3 @@
-"use client"
 
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
@@ -6,8 +5,12 @@ import { PenSquare, TrendingUp, Filter, Clock, MessageCircle, Eye, ThumbsUp, Pin
 import { Link } from "react-router-dom"
 
 
-import type { posts } from "../types"
+import type { posts, articles } from "../types"
 import { usePosts } from "../hooks/usePosts"
+import { useArticles } from "../hooks/useArticles"
+
+
+import RecommendPanel from "../components/RecommendPanel"
 
 
 
@@ -15,7 +18,7 @@ import { usePosts } from "../hooks/usePosts"
 type SortOption = "hot" | "new" | "most-liked"
 
 type CategoryId = "home-team" | "all" | "hot-matches" | "hot-events" | "off-court"
-const home_team = "PHI" 
+const home_team = "PHI"
 const Categories = [
   {
     id: "home-team",
@@ -73,6 +76,17 @@ const baseStyle    = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm fon
 const activeStyle  = "bg-white/10 text-orange-400 ring-1 ring-white/20"
 const inactiveStyle = "text-white/40 hover:bg-white/5 hover:text-white/70"
 
+function format_time(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime()
+  const mins = Math.floor(diff / (1000 * 60))
+  const hours = Math.floor(diff / (1000 * 60 * 60))
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+
+  if (mins < 1) return "Just now"
+  if (mins < 60) return `${mins} mins ago`
+  if (hours < 24) return `${hours} hours ago`
+  return `${days} days ago`
+}
 
 
 
@@ -81,8 +95,8 @@ const inactiveStyle = "text-white/40 hover:bg-white/5 hover:text-white/70"
 function CategoryCards({ category, changeCategory }: { category: CategoryId; changeCategory: (id: CategoryId) => void }) {
   return (
     <div className="grid grid-cols-5 gap-4 mb-8">
-      
-      
+
+
       {Categories.map(({ id, label, subtitle, bg }) => {
         const isActive = category === id
         return (
@@ -91,7 +105,7 @@ function CategoryCards({ category, changeCategory }: { category: CategoryId; cha
             type="button"
             onClick={() => changeCategory(id)}
             className="relative overflow-hidden rounded-lg p-5 text-left transition-all duration-200 hover:scale-[1.03] active:scale-[0.98]"
-            
+
             style={
               label === "Home Team Forum"
                 ? {
@@ -100,13 +114,13 @@ function CategoryCards({ category, changeCategory }: { category: CategoryId; cha
                     backgroundRepeat: "no-repeat",
                     backgroundSize: "42%",
                     backgroundPosition: "left 18px center",
-                    
-                    
+
+
                     outline: isActive
                       ? "2px solid rgba(255,255,255,0.5)"
                       : "2px solid transparent",
                     outlineOffset: "2px",
-                    }
+                  }
                 : {
                     background: bg,
 
@@ -142,22 +156,30 @@ function CategoryCards({ category, changeCategory }: { category: CategoryId; cha
 
 
 
-function PostCard({ post }: { post: posts }) {
+function ContCard({ item, content_type }: { item: posts | articles; content_type: "post" | "article" }) {
+  let link: string
+
+  if (content_type === "post") {
+    link = `/forum/${item.id}`
+  } else {
+    link = `/articles/${item.id}`
+  }
+
   return (
-    <Link to={`/forum/${post.id}`}>
+    <Link to={link}>
       <div className="flex gap-4 bg-court-panelSoft rounded-lg p-4 hover:bg-white/5 transition-colors">
 
         <div
           className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black text-white"
-          style={{ background: post.avatar_color }}
+          style={{ background: item.avatar_color }}
         >
-          {post.author_initials}
+          {item.author_initials}
         </div>
 
-        
+
         <img
-          src={post.image_url}
-          alt={post.title}
+          src={item.image_url}
+          alt={item.title}
           className="h-20 w-20 rounded-lg object-cover shrink-0"
         />
 
@@ -165,16 +187,16 @@ function PostCard({ post }: { post: posts }) {
 
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
             <span className={`${baseStyle} py-0.5 px-2 text-[10px] rounded-full text-white/60 ${activeStyle}`}>
-              {"post"}
+              {content_type}
             </span>
-            
-          
-            {post.is_hot && (
+
+
+            {item.is_hot && (
               <span className={`${baseStyle} py-0.5 px-2 text-[10px] rounded-full text-orange-400 ${activeStyle}`}>
                 <TrendingUp className="h-2.5 w-2.5" /> Hot Discussion
               </span>
             )}
-            {post.is_pinned && (
+            {item.is_pinned && (
               <span className={`${baseStyle} py-0.5 px-2 text-[10px] rounded-full text-white/60 ${activeStyle}`}>
                 <Pin className="h-2.5 w-2.5" /> Pinned
               </span>
@@ -182,19 +204,19 @@ function PostCard({ post }: { post: posts }) {
           </div>
 
           <h3 className="mb-1 text-sm font-bold text-white/70 leading-snug line-clamp-1">
-            {post.title}
+            {item.title}
           </h3>
 
           <p className="mb-3 text-xs text-white/40 leading-relaxed line-clamp-2">
-            {post.body}
+            {item.body}
           </p>
 
           <div className="flex flex-wrap items-center gap-4 text-xs text-white/40">
-            <span className="font-semibold text-white/70">{post.author_name}</span>
-            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {post.created_time}</span>
-            <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" /> {post.num_of_comments}</span>
-            <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {post.num_of_views}</span>
-            <span className="flex items-center gap-1"><ThumbsUp className="h-3.5 w-3.5" /> {post.num_of_likes}</span>
+            <span className="font-semibold text-white/70">{item.author_name}</span>
+            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {format_time(item.created_time)}</span>
+            <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" /> {item.num_of_comments}</span>
+            <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {item.num_of_views}</span>
+            <span className="flex items-center gap-1"><ThumbsUp className="h-3.5 w-3.5" /> {item.num_of_likes}</span>
           </div>
 
         </div>
@@ -203,40 +225,75 @@ function PostCard({ post }: { post: posts }) {
   )
 }
 
-function PostList({ posts , category, sort }: { posts: posts[]; category: CategoryId ; sort: SortOption }) {
-  const visiblePosts = posts.filter(post => {
-    if (category === "all") return true
-    if(category === "home-team"){
-      return post.team_tags?.includes(home_team) ?? false
-    }
-    return post.topics?.includes(category) ?? false
-  })
+type cont_item = { type: "post"; data: posts } | { type: "article"; data: articles }
 
-  const sortedPosts = [...visiblePosts].sort((a, b) => {
+
+// Content List, abbr -> ContLst
+function ContLst({ posts, arts, category, sort, cont_filter }: {
+  posts: posts[]; arts: articles[]; category: CategoryId; sort: SortOption; cont_filter: "post" | "article" | "both"
+}) {
+  const all: cont_item[] = []
+
+  for (let i = 0; i < posts.length; i++) {
+    all.push({ type: "post", data: posts[i] })
+  }
+  for (let i = 0; i < arts.length; i++) {
+    all.push({ type: "article", data: arts[i] })
+  }
+
+  const by_type: cont_item[] = []
+  for (let i = 0; i < all.length; i++) {
+    if (cont_filter === "both") {
+      by_type.push(all[i])
+    } else if (all[i].type === cont_filter) {
+      by_type.push(all[i])
+    }
+  }
+
+  const visible: cont_item[] = []
+  for (let i = 0; i < by_type.length; i++) {
+    const d = by_type[i].data
+    if (category === "all") {
+      visible.push(by_type[i])
+    } else if (category === "home-team") {
+      if (d.team_tags && d.team_tags.includes(home_team)) {
+        visible.push(by_type[i])
+      }
+    } else {
+      if (d.topics && d.topics.includes(category)) {
+        visible.push(by_type[i])
+      }
+    }
+  }
+
+  const sorted = [...visible].sort((a, b) => {
+    const a_d = a.data
+    const b_d = b.data
 
     if (sort === "hot") {
-      if(a.is_hot === b.is_hot){
-        return (b.num_of_likes + b.num_of_comments) - (a.num_of_likes + a.num_of_comments)
+      if (a_d.is_hot === b_d.is_hot) {
+        return (b_d.num_of_likes + b_d.num_of_comments) - (a_d.num_of_likes + a_d.num_of_comments)
       }
-      return (b.is_hot ? 1 : 0) - (a.is_hot ? 1 : 0)
+      return (b_d.is_hot ? 1 : 0) - (a_d.is_hot ? 1 : 0)
+
     } else if (sort === "new") {
-      return new Date(b.created_time).getTime() - new Date(a.created_time).getTime()
+      return new Date(b_d.created_time).getTime() - new Date(a_d.created_time).getTime()
+
     } else if (sort === "most-liked") {
-      return b.num_of_likes - a.num_of_likes
+      return b_d.num_of_likes - a_d.num_of_likes
     }
+	
     return 0
   })
-  return (
 
+  return (
     <div className="flex flex-col gap-1 h-[800px] overflow-y-auto">
-      
-      {sortedPosts.map(post => (
-        <PostCard key={post.id} post={post} />
+      {sorted.map(item => (
+        <ContCard key={item.data.id} item={item.data} content_type={item.type} />
       ))}
     </div>
   )
 }
-
 
 
 function TrendingPanel() {
@@ -265,41 +322,20 @@ function TrendingPanel() {
 function ForumPage() {
 
   const { posts, loading, error } = usePosts()
+  const { articles: arts, loading: art_loading, error: art_err } = useArticles()
   const navi = useNavigate()
   const [category, setCategory] = useState<CategoryId>("all")
   const [sort, setSort] = useState<SortOption>("hot")
 
-  const [contentFilter, setContentFilter] = useState<"post" | "article" | "both">("both")
-  
-  if (loading) {
+  const [cont_filter, set_cont_filter] = useState<"post" | "article" | "both">("both")
+
+  if (loading || art_loading) {
     return <main className="min-h-screen bg-black pt-[120px] px-6 text-white">Loading...</main>
   }
-  
-  if (error) {
-    return <main className="min-h-screen bg-black pt-[120px] px-6 text-red-400">Error: {error}</main>
+
+  if (error || art_err) {
+    return <main className="min-h-screen bg-black pt-[120px] px-6 text-red-400">Error: {error || art_err}</main>
   }
-
-
-
-
-  function format_date(iso: string) {
-        const d = new Date(iso)
-        const date_str = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-        const time_str = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-        return { date: date_str, time: time_str }
-    }
-
-    const posts_in_dates: Record<string, posts[]> = {}
-    for (let i = 0; i < posts.length; i++) {
-        const post = posts[i]
-        const { date } = format_date(post.created_time)
-
-        if (!posts_in_dates[date]) {
-            posts_in_dates[date] = []
-        }
-        
-        posts_in_dates[date].push(post)
-    }
 
   return (
     <main className="min-h-[295px] bg-black pt-[100px]">
@@ -328,7 +364,6 @@ function ForumPage() {
 
             <div className="mb-6 h-px bg-white/10" />
 
-            
 
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px]">
@@ -337,42 +372,43 @@ function ForumPage() {
 
 
                 <div className="mb-3 flex items-center gap-2">
-                        <div className="flex items-center gap-1.5 text-xs text-white/40">
-                          <Filter className="h-3.5 w-3.5" />
-                          Sort by:
-                        </div>
-                        {sortMethods.map(({ value, label }) => (
-                          <button
-                            key={value}
-                            type="button"
-                            onClick={() => setSort(value)}
-                            className={`${baseStyle} ${sort === value ? activeStyle : inactiveStyle}`}
-                          >
-                            {label}
-                          </button>
-                        ))}
+                  <div className="flex items-center gap-1.5 text-xs text-white/40">
+                    <Filter className="h-3.5 w-3.5" />
+                    Sort by:
+                  </div>
+                  {sortMethods.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setSort(value)}
+                      className={`${baseStyle} ${sort === value ? activeStyle : inactiveStyle}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
 
-                        <select
-                          value={contentFilter}
-                          onChange={(e) => setContentFilter(e.target.value as "post" | "article" | "both")}
-                          className="rounded-lg bg-white/10 px-3 py-2 text-sm text-white border border-white/10 outline-none"
-  
-                        >
-                          <option value="both">All Content</option>
-                          <option value="post">Posts Only</option>
-                          <option value="article">Articles Only</option>
+                  <select
+                    value={cont_filter}
+                    onChange={(e) => set_cont_filter(e.target.value as "post" | "article" | "both")}
+                    className="rounded-lg bg-white/10 px-3 py-2 text-sm text-white border border-white/10 outline-none"
 
-                        </select>
-                  <span className="ml-auto text-xs text-white/40">{posts.length} posts</span>
+                  >
+                    <option value="both">All Content</option>
+                    <option value="post">Posts Only</option>
+                    <option value="article">Articles Only</option>
+
+                  </select>
+                  <span className="ml-auto text-xs text-white/40">{posts.length + arts.length} items</span>
                 </div>
 
-                <PostList posts={posts} category={category} sort={sort} />
+                <ContLst posts={posts} arts={arts} category={category} sort={sort} cont_filter={cont_filter} />
               </div>
 
-        
+
               <div className="flex flex-col gap-3">
-              
+
                 <TrendingPanel />
+                <RecommendPanel />
               </div>
 
             </div>
