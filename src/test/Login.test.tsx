@@ -59,7 +59,7 @@ describe("Login page", () => {
     })
 
     // check email and pw passed into login
-    test("login button calls login", () => {
+    test("click login sends correct info", () => {
         login("test@test.com", "123456")
 
         expect(mock_login).toHaveBeenCalledWith("test@test.com", "123456")

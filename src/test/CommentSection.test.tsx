@@ -8,11 +8,11 @@ const mock_box = vi.hoisted(() => ({
     comments: [],
     likes: [],
 
-    
-    add_comm: vi.fn(),
-    del_comm: vi.fn(),
-    like_comm: vi.fn(),
-    unlike_comm: vi.fn(),
+
+    add_comment: vi.fn(),
+    del_comment: vi.fn(),
+    like_comment: vi.fn(),
+    unlike_comment: vi.fn(),
 }))
 
 vi.mock("../hooks/useAuth", () => ({
@@ -21,7 +21,23 @@ vi.mock("../hooks/useAuth", () => ({
     }),
 }))
 
+// test useComments
+vi.mock("../hooks/useComments", () => ({
+    useComments: () => ({
+        comment: mock_box.comments,
+        likes: mock_box.likes,
+        loading: false,
+        error: null,
 
+        add_comment: mock_box.add_comment,
+        del_comment: mock_box.del_comment,
+        like_comment: mock_box.like_comment,
+        unlike_comment: mock_box.unlike_comment,
+    }),
+}))
+
+
+// normally shows comm in page.
 function show_comm(){
     render(
         <CommentSection target_id = "g1" target_type = "game" />
@@ -29,10 +45,11 @@ function show_comm(){
 }
 
 describe("CommentSection", () => {
+
     beforeEach(() => {
         mock_box.user = { id: 'user1' }
-        mock_box.add_comm.mockReset()
-        mock_box.add_comm.mockResolvedValue({ success: true })
+        mock_box.add_comment.mockReset()
+        mock_box.add_comment.mockResolvedValue({ success: true })
     })
 
     test('guest cannot comment', () => {
@@ -50,7 +67,8 @@ describe("CommentSection", () => {
             target : { value: "111" }
         })
 
-        fireEvent.click(screen.getByRole("button", { name: "post "}))
-        expect(mock_box.add_comm).toHaveBeenCalledWith("111")
+        fireEvent.click(screen.getByRole("button", { name: "Post"}))
+        
+        expect(mock_box.add_comment).toHaveBeenCalledWith("111")
     })
 })
