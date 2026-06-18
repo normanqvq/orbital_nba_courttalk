@@ -195,6 +195,15 @@ create table reports (
     unique (reporter_id, target_type, target_id) -- same person can't report same thing twice
 );
 
+create table followers (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references profiles(id) on delete cascade,
+    follower_id uuid not null references profiles(id) on delete cascade,
+    created_at timestamptz not null default now(),
+    unique (user_id, follower_id),
+    check (user_id <> follower_id) -- can't follow yourself
+);
+
 -- when signup: add profile row
 create or replace function handle_new_user()
 returns trigger as $$
