@@ -15,6 +15,21 @@ create policy "Users can update own profile"
 on profiles for update
 using (auth.uid() = id);
 
+-- followers: anyone can read, logged-in users can follow/unfollow others(for now)
+alter table followers enable row level security;
+
+create policy "Anyone can read followers"
+on followers for select
+using (true);
+
+create policy "Users can insert own follow"
+on followers for insert
+with check (auth.uid() = follower_id);
+
+create policy "Users can delete own follow"
+on followers for delete
+using (auth.uid() = follower_id);
+
 -- games: anyone can read, admin insert/update match data
 alter table games enable row level security;
 
@@ -163,6 +178,9 @@ using (auth.uid() = user_id);
 grant select on profiles to anon;
 grant select, insert, update on profiles to authenticated;
 
+grant select on followers to anon;
+grant select, insert, delete on followers to authenticated;
+
 grant select on games to anon;
 grant select on games to authenticated;
 
@@ -234,3 +252,5 @@ grant select, insert, update on reports to authenticated;
 grant usage on schema public to service_role;
 grant select, insert, update on table public.games to service_role;
 grant select, insert, update on table public.game_stats to service_role; -- as updates in table,must use public.
+
+

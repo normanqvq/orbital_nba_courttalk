@@ -19,7 +19,6 @@ export function ActionBar({likes, comments, shares}: {likes: number, comments: n
   function handleLike() {
     setLiked(v => !v)
   }
-
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 backdrop-blur">
       <div className="mx-auto flex max-w-[680px] items-center justify-around px-4 py-3">
@@ -98,12 +97,14 @@ const [show_report, set_show_report] = useState(false)
             </div>
 
           <div className="mb-4 flex items-center gap-3 text-sm text-white/90">
-              <div
-                className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black text-white"
-                style={{ background: post.avatar_color }}
-              >
-                {post.author_initials}
-              </div>
+              <Link to={`/userProfile/${post.author_id}`}>
+                <div
+                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black text-white"
+                  style={{ background: post.avatar_color }}
+                >
+                  {post.author_initials}
+                </div>
+              </Link>
               <span className="text-lg">{post.author_name}</span>
               <span className="mx-1">•</span>
               <span>{new Date(post.created_time).toLocaleString()}</span>

@@ -14,6 +14,10 @@ import TeamHomePage from './pages/TeamHomePage'
 import SamplePostDetail from './pages/PostDetail'
 import SendRead from './pages/sendPostsAndArticles'
 import AdminModeration from './pages/AdminModeration'
+import UserProfile from './pages/UserProfile'
+import FollowerList from './pages/FollowerList'
+import FollowingList from './pages/FollowingList'
+
 import ArticleDetail from './pages/ArticleDetail'
 
 
@@ -38,6 +42,10 @@ function App() {
         <Route path="/chat/:teamAbbr" element={<ChatRoom />} />
         <Route path="/team/:teamAbbr" element={<TeamHomePage />} />
         <Route path="/admin/moderation" element={<AdminModeration />} />
+        <Route path="/userProfile/:userId" element={<UserProfile />} />
+        <Route path="/followers/:userId" element={<FollowerList />} />
+        <Route path="/following/:userId" element={<FollowingList />} />
+        
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

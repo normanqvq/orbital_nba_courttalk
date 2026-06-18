@@ -44,7 +44,7 @@ function Profile(){
 
     // tabs + stats
     const [active_tab, set_active_tab] = useState('ratings')
-    const [stats, set_stats] = useState({ ratings: 0, posts: 0, articles: 0 })
+    const [stats, set_stats] = useState({ ratings: 0, posts: 0, articles: 0, followers:0, following:0})
 
     const [rt_list, set_rt_list] = useState<rt_in_game[]>([])
     const [name_map, set_name_map] = useState<Record<number, string>>({})
@@ -95,8 +95,11 @@ function Profile(){
             const { count: rt_count } = await supabase.from('player_ratings').select('*', { count: 'exact', head: true }).eq('user_id', user!.id)
             const { count: po_count } = await supabase.from('posts').select('*', { count: 'exact', head: true }).eq('author_id', user!.id)
             const { count: ar_count } = await supabase.from('articles').select('*', { count: 'exact', head: true }).eq('user_id', user!.id)
+            const { count: fol_count } = await supabase.from('followers').select('*', { count: 'exact', head: true }).eq('user_id', user!.id)
+            const { count: fol_by_count } = await supabase.from('followers').select('*', { count: 'exact', head: true }).eq('follower_id', user!.id)
 
-            set_stats({ ratings: rt_count || 0, posts: po_count || 0, articles: ar_count || 0 })
+
+            set_stats({ ratings: rt_count || 0, posts: po_count || 0, articles: ar_count || 0, followers: fol_count || 0, following: fol_by_count || 0 })
         }
         fetch_stats()
 
@@ -370,6 +373,10 @@ function Profile(){
                             )}
                         </div>
 
+                        
+
+                        
+
                         <div className = "flex gap-3">
                             {is_admin && (
                                 <button className = "flex items-center gap-2 border border-red-700 text-red-300 px-4 py-2 rounded-lg text-sm hover:border-red-400 hover:text-red-200"
@@ -393,6 +400,8 @@ function Profile(){
                         </div>
                     </div>
 
+                    
+
                     {/* User Info under Avatar */}
                     <h1 className = "text-2xl text-white font-bold mt-3">{username}</h1>
                     <p className = "text-gray-400 text-sm">{user.email}</p>
@@ -405,7 +414,27 @@ function Profile(){
 
                         {favor_team1 && <span>● {teams[favor_team1 as keyof typeof teams]?.name}</span>}
                         {favor_team2 && <span>● {teams[favor_team2 as keyof typeof teams]?.name}</span>}
+
+                        <div className = "flex gap-10 ml-auto ">
+                            <div className = "text-gray-100 text-sm flex items-center gap-1 bg-blue-800 px-3 py-1 rounded-full hover:bg-blue-700">
+                                <button onClick={() => navi(`/followers/${user.id}`)} className='flex items-center gap-1'>
+                                <Users size = {14}/>
+                                {stats.followers} Followers
+                                </button>
+                            </div>
+
+                            <div className = "text-gray-100 text-sm flex items-center gap-1 bg-orange-600 px-3 py-1 rounded-full hover:bg-orange-500">
+                                <button onClick={() => navi(`/following/${user.id}`)} className='flex items-center gap-1'>
+                                    <Users size = {14}/>
+                                    {stats.following} Following
+                                
+                                </button>
+                            </div>
+
+                        </div>
                     </div>
+
+                    
 
                 </div>
 
@@ -427,10 +456,7 @@ function Profile(){
                         <p className='text-gray-400 text-sm flex items-center gap-1'><FileText size = {14}/>Articles</p>
                     </div>
 
-                    <div className='bg-gray-950 border border-blue-500 rounded-xl p-4'>
-                        <p className='text-2xl text-white font-bold'>0</p>
-                        <p className='text-gray-400 text-sm flex items-center gap-1'><Users size = {14}/>Followers</p>
-                    </div>
+
 
                 </div>
 
