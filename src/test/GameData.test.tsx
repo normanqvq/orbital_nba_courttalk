@@ -29,7 +29,7 @@ describe("game data", () => {
         const game_lst = mp["2024-10-03"]
 
         for (let i = 0; i < game_lst.length - 1; i++) {
-            
+
             const a = time_to_min(game_lst[i].time)
             const b = time_to_min(game_lst[i + 1].time)
 
@@ -47,6 +47,19 @@ describe("game data", () => {
 
             expect(cur <= nxt).toBe(true)
 
+        }
+    })
+
+    test("games stays in correct date", () => {
+        const dates = Object.keys(mp)
+
+        for (let i = 0; i < dates.length; i++) {
+            const date = dates[i] // Analyze each day
+            const game_lst = mp[date] // all games in this date
+
+            for (let j = 0; j < game_lst.length; j++) {
+                expect(game_lst[j].date).toBe(date)
+            }
         }
     })
 
