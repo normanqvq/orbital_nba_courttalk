@@ -18,6 +18,7 @@ import UserProfile from './pages/UserProfile'
 import FollowerList from './pages/FollowerList'
 import FollowingList from './pages/FollowingList'
 
+import ArticleDetail from './pages/ArticleDetail'
 
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
         <Route path="/forum" element={<Forum />} />
         <Route path="/forum/new" element={<SendRead />} />
         <Route path="/forum/:postId" element={<SamplePostDetail />} />
+        <Route path="/articles/:article_id" element={<ArticleDetail />} />
         <Route path="/chat/:teamAbbr" element={<ChatRoom />} />
         <Route path="/team/:teamAbbr" element={<TeamHomePage />} />
         <Route path="/admin/moderation" element={<AdminModeration />} />

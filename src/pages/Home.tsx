@@ -7,6 +7,7 @@ import {ChevronLeft, ChevronRight} from "lucide-react"
 
 import { usePosts } from "../hooks/usePosts"
 import { useAuth } from '../hooks/useAuth'
+import RecommendPanel from '../components/RecommendPanel'
 
 
 
@@ -24,7 +25,7 @@ function Home() {
 
       </div>
       <div className=" gap-4 flex-col items-center justify-start hidden lg:flex">
-        <TrendingPanel />
+        <RecommendPanel />
         <HomeTeamPage />
       </div>
       </section>
@@ -240,32 +241,6 @@ export function TeamLine({  image, name, score }: TeamLineProps) {
         </div>
     )
 }
-function TrendingPanel() {
-  return (
-    <div className="bg-court-panelSoft rounded-lg p-4 w-[350px]">
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-white/70">
-        <span className="h-2 w-2 rounded-full bg-orange-400 animate-pulse" />
-        Trending Topics
-      </h3>
-      <div className="flex flex-col gap-2.5">
-        {trendingTopics.map(({ tag, count }) => (
-          <div key={tag} className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-orange-400 hover:text-orange-300 cursor-pointer transition-colors">
-              {tag}
-            </span>
-            <span className="text-xs text-white/40">{count.toLocaleString()} posts</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-const trendingTopics = [
-  { tag: "#PlayoffRace",   count: 100},
-  { tag: "#NBAFinals", count: 100},
-  { tag: "#MVP2026",       count: 100},
-  { tag: "#KD is goat",  count: 1000},
-]
 
 function HomeTeamPage() {
   const { user, loading, error } = useAuth()
