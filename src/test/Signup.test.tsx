@@ -1,12 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
-import { describe, expect, test, vi } from "vitest"
+import { beforeEach, describe, expect, test, vi } from "vitest"
 import Signup from "../pages/Signup"
+
+const mock_signup = vi.hoisted(() =>
+    vi.fn()
+)
 
 
 vi.mock("../hooks/useAuth", () => ({
     useAuth: () => ({
-        signup: vi.fn(),
+        signup: mock_signup,
         error: null,
     }),
 }))
@@ -20,6 +24,9 @@ function show_signup() {
 }
 
 function signup(pw: string, pw2: string) {
+
+    
+
     show_signup()
 
     
@@ -28,7 +35,7 @@ function signup(pw: string, pw2: string) {
     })
 
     fireEvent.change(screen.getByPlaceholderText("e.g. hoopsfan23"), {
-        target: { value: "norman" },
+        target: { value: "test1" },
     })
 
     fireEvent.change(screen.getByPlaceholderText("Min. 6 characters"), {
@@ -43,6 +50,11 @@ function signup(pw: string, pw2: string) {
 }
 
 describe("Signup page", () => {
+    beforeEach(() => {
+        mock_signup.mockReset()
+        mock_signup.mockResolvedValue({ success: false })
+    })
+
     test("short pw shows error", () => {
         signup("123", "123")
 
@@ -53,5 +65,11 @@ describe("Signup page", () => {
         signup("123456", "654321")
 
         expect(screen.getByText("Passwords do not match.")).toBeInTheDocument()
+    })
+
+    test("can submit signup, send correct info", () => {
+        signup("123456", "123456")
+
+        expect(mock_signup).toHaveBeenCalledWith("test@test.com", "123456", "test1")
     })
 })
