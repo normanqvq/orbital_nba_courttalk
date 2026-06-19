@@ -94,7 +94,7 @@ function SearchBar() {
   )
 }
 
-function sortPlayers({players, method}: {players: PlayerStats[], method: Method}){
+export function sortPlayers({players, method}: {players: PlayerStats[], method: Method}){
   return [...players].sort((a, b) => {
     if (method === "name") return a.name.localeCompare(b.name) 
     if (method === "scores") return b.scores - a.scores
