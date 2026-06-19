@@ -18,7 +18,7 @@ export function useArticles(filter?: articles_filter) {
             set_error(null)
 
             try {
-                let query = supabase.from('articles').select('*').order('created_time', { ascending: false })
+                let query = supabase.from('articles').select('*').eq('is_deleted', false).order('created_time', { ascending: false })
 
                 if (filter?.team_tag) {
                     query = query.contains('team_tags', [filter.team_tag])

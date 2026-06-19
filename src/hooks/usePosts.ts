@@ -17,7 +17,7 @@ export function usePosts(filter?: posts_filter) {
             set_error(null)
 
             try {
-                let query = supabase.from('posts').select('*').order('created_time', { ascending: false })
+                let query = supabase.from('posts').select('*').eq('is_deleted', false).order('created_time', { ascending: false })
 
                 if (filter?.topic) {
                     query = query.contains('topics', [filter.topic])

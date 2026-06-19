@@ -106,8 +106,8 @@ export function useRecommend(){
             }
 
             // use explicit + implicit teams together
-            let art_query = supabase.from('articles').select('*').order('created_time', { ascending: false }).limit(10)
-            let posts_query = supabase.from('posts').select('*').order('created_time', { ascending: false }).limit(10)
+            let art_query = supabase.from('articles').select('*').eq('is_deleted', false).order('created_time', { ascending: false }).limit(10)
+            let posts_query = supabase.from('posts').select('*').eq('is_deleted', false).order('created_time', { ascending: false }).limit(10)
 
             if (fav_teams.length > 0) {
                 art_query = art_query.overlaps('team_tags', fav_teams)

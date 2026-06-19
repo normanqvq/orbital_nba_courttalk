@@ -17,7 +17,7 @@ export function useComments(filter: target_filt){
     useEffect(() => {
         async function fetch_comments(){
             set_loading(true)
-            const query = supabase.from('comments').select('*, profiles(username, avatar_url)').order('created_at',{ascending: true})
+            const query = supabase.from('comments').select('*, profiles(username, avatar_url)').eq('is_deleted', false).order('created_at',{ascending: true})
             .eq('target_type', filter.target_type)
             .eq('target_id', filter.target_id)
 

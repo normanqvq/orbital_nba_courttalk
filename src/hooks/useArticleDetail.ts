@@ -21,7 +21,7 @@ export function useArticle(article_id: string | undefined) {
                     return
                 }
 
-                const { data, error: fetch_err } = await supabase.from('articles').select('*').eq('id', article_id).single()
+                const { data, error: fetch_err } = await supabase.from('articles').select('*').eq('id', article_id).eq('is_deleted', false).single()
 
                 if (fetch_err) {
                     set_error(fetch_err.message)
