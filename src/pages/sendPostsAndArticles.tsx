@@ -47,13 +47,18 @@ export function SendRead(){
         
     },[user])
 
+    const [upl_err_msg, set_upl_err_msg] = useState("")
+
     async function upload_img(file: File) {
         set_upload(true)
+        set_upl_err_msg("")
 
         const path = `${user!.id}/post-images/${Date.now()}-${file.name}` // will not cover the prev img, as given new name.
         const { error: upl_err } = await supabase.storage.from('avatars').upload(path,file, { upsert: true })
 
         if (upl_err) {
+            console.error('upload failed:', upl_err.message)
+            set_upl_err_msg("Upload failed, please try again.")
             set_upload(false)
             return
         }
@@ -260,6 +265,8 @@ export function SendRead(){
                                 <span className = "text-base font-bold">{upload ? "Uploading..." : "Upload Post Images"}</span>
                             </label>
                         )}
+
+                        {upl_err_msg && <p className = "text-red-400 text-sm mt-2">{upl_err_msg}</p>}
                     </div>
 
                     {/* sel tag */}
@@ -355,9 +362,9 @@ export function SendRead(){
                         <button type = "button"
 
                             onClick = {handle_submit}
-                            disabled = {submit}
+                            disabled = {submit || upload}
                             className = "px-4 py-2 bg-orange-500 text-white rounded-lg font-semibold hover:bg-orange-400 disabled:opacity-50">
-                            {submit ? "Publishing..." : `Publish ${type === "article" ? "Article" : "Post"}`}
+                            {upload ? "Waiting for image..." : submit ? "Publishing..." : `Publish ${type === "article" ? "Article" : "Post"}`}
                             
                         </button>
                     </div>
