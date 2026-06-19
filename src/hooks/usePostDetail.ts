@@ -21,7 +21,7 @@ export function usePost(postId: string | undefined) {
                     return
                 }
 
-                const { data, error: fetch_err } = await supabase.from('posts').select('*').eq('id', postId).single()
+                const { data, error: fetch_err } = await supabase.from('posts').select('*').eq('id', postId).eq('is_deleted', false).single()
 
                 if (fetch_err) {
                     set_error(fetch_err.message)

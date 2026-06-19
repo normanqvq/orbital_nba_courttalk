@@ -79,6 +79,7 @@ export function useReports(opts?: reports_opt){
         if (target_type === 'comment') tbl_name = 'comments'
         if (target_type === 'article') tbl_name = 'articles'
 
+        // soft delete: don't show in frontend
         const { error: del_err } = await supabase.from(tbl_name).update({ is_deleted: true }).eq('id', target_id)
 
         if (del_err) {
@@ -95,6 +96,17 @@ export function useReports(opts?: reports_opt){
         if (res_err) {
             return { success: false }
         }
+
+        // remove bar immediately, no updates
+        const updated: reports[] = []
+        for (let i = 0; i < report.length; i++) {
+            if (report[i].id === report_id) {
+                updated.push({ ...report[i], status: 'resolved' })
+            } else {
+                updated.push(report[i])
+            }
+        }
+        set_report(updated)
 
         return { success: true }
 
@@ -116,6 +128,17 @@ export function useReports(opts?: reports_opt){
         if (dis_err) {
             return { success: false }
         }
+
+        
+        const updated: reports[] = []
+        for (let i = 0; i < report.length; i++) {
+            if (report[i].id === report_id) {
+                updated.push({ ...report[i], status: 'dismissed' })
+            } else {
+                updated.push(report[i])
+            }
+        }
+        set_report(updated)
 
         return { success: true }
     }
