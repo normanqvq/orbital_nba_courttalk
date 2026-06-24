@@ -26,7 +26,7 @@ export function useChat(team_abbr: string){
                 }
             }
 
-            const {data, error: fetch_err} = await supabase.from('chat_msg').select('*, profiles(username)').eq('team_abbr', team_abbr).is('deleted_at', null).order('created_at', {ascending: true})
+            const {data, error: fetch_err} = await supabase.from('chat_msg').select('*, profiles(username, avatar_url)').eq('team_abbr', team_abbr).is('deleted_at', null).order('created_at', {ascending: true})
             // call username in profiles table
 
             if (fetch_err) {
