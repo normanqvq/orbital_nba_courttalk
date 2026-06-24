@@ -150,7 +150,7 @@ export interface chat_msg{
     body: string
     deleted_at: string | null
     created_at: string
-    profiles: { username: string } | null
+    profiles: { username: string ; avatar_url: string } | null
 }
 
 export interface chat_msg_hide{
