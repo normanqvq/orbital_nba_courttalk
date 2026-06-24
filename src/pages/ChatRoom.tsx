@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useChat } from "../hooks/useChat";
 import { useAuth } from "../hooks/useAuth";
 import { TeamLogos } from "../data/teamLogo";
@@ -100,10 +100,20 @@ function ChatRoom(){
             msg_lst.push(
                 <div key = {m.id} className = "flex items-start gap-3 pr-20 pl-52">
 
+                    {/* Avatar can be clicked */}
+                    <Link to = {`/userProfile/${m.user_id}`}>
+                        {m.profiles!.avatar_url ? (
+                            <img src = {m.profiles!.avatar_url} className = "w-9 h-9 rounded-full object-cover shrink-0 cursor-pointer hover:ring-2 hover:ring-orange-400 transition"/>
+
+                        ) : (
+                            <div className = "w-9 h-9 rounded-full bg-gray-600 flex items-center justify-center text-white text-sm font-bold shrink-0">
+                                {m.profiles!.username.charAt(0).toUpperCase()}
+                            </div>
+                        )}
+                    </Link>
+
                     
-                    <div className = "w-9 h-9 rounded-full bg-gray-600 flex items-center justify-center text-white text-sm font-bold shrink-0">
-                        {m.profiles!.username.charAt(0).toUpperCase()}
-                    </div>
+                    
 
                     <div>
                         {/* username + time */}
