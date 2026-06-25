@@ -204,6 +204,23 @@ create table followers (
     check (user_id <> follower_id) -- can't follow yourself
 );
 
+create table private_msg (
+    id uuid primary key default gen_random_uuid(),
+    sender_id uuid not null references profiles(id) on delete cascade,
+    receiver_id uuid not null references profiles(id) on delete cascade,
+    body text not null,
+    deleted_at timestamptz,
+    created_at timestamptz not null default now(),
+    check (sender_id <> receiver_id)
+);
+
+-- find msgs between two users faster
+create index idx_pm_pair on private_msg (
+    least(sender_id, receiver_id),
+    greatest(sender_id, receiver_id),
+    created_at
+);
+
 -- when signup: add profile row
 create or replace function handle_new_user()
 returns trigger as $$
