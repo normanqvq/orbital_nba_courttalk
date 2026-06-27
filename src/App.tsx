@@ -17,6 +17,7 @@ import AdminModeration from './pages/AdminModeration'
 import UserProfile from './pages/UserProfile'
 import FollowerList from './pages/FollowerList'
 import FollowingList from './pages/FollowingList'
+import PrivateChat from './pages/PrivateChat'
 
 import ArticleDetail from './pages/ArticleDetail'
 
@@ -40,6 +41,7 @@ function App() {
         <Route path="/forum/:postId" element={<SamplePostDetail />} />
         <Route path="/articles/:article_id" element={<ArticleDetail />} />
         <Route path="/chat/:teamAbbr" element={<ChatRoom />} />
+        <Route path="/dm/:otherUserId" element={<PrivateChat />} />
         <Route path="/team/:teamAbbr" element={<TeamHomePage />} />
         <Route path="/admin/moderation" element={<AdminModeration />} />
         <Route path="/userProfile/:userId" element={<UserProfile />} />
