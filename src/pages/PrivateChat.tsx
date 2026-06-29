@@ -17,7 +17,9 @@ export function PrivateChat(){
 
     const [other_prof, set_other_prof] = useState<profiles | null>(null)
     const [input, set_input] = useState('')
-    
+    const [open_callmenu, set_open_callmenu] = useState<string | null>(null)
+
+    const [can_del_all, set_can_del_all] = useState(false)
 
     const [allowed, set_allowed] = useState(false)
     const [check, set_check] = useState(true)
@@ -92,10 +94,19 @@ export function PrivateChat(){
     }
 
     return (
-        <div className="text-center text-white mt-20">
-            <h1>Private Chat with {other_prof?.username || 'User'}</h1>
-            <p>{msg.length} messages</p>
+        <div className = "pt-20 min-h-screen relative">
+
+            {/* bg */}
+            <div className = "fixed inset-0 z-0">
+                <img src = {bg_img} className = "w-full h-full object-cover" />
+                <div className = "absolute inset-0 bg-black/20"></div>
+            </div>
+
+            <div className = "relative z-10 px-6 py-6">
+                
+            </div>
         </div>
+
     )
 
 }
