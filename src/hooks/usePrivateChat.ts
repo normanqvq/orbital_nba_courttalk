@@ -12,16 +12,20 @@ export function usePrivateChat(other_user_id: string){
     useEffect(() => {
         if (!user) return
 
+        let first_load = true
+
         async function fetch_msg(){
 
-            set_loading(true)
-            
+            if (first_load) set_loading(true)
+
             const { data, error: fetch_err } = await supabase
                 .from('private_msg')
                 .select('*, profiles!private_msg_sender_id_fkey(username, avatar_url)') // Foreign Key name
                 .or(`and(sender_id.eq.${user!.id},receiver_id.eq.${other_user_id}),and(sender_id.eq.${other_user_id},receiver_id.eq.${user!.id})`)//and -> fetch both side msg
                 .is('deleted_at', null)
                 .order('created_at', { ascending: true })
+
+            
 
             if (fetch_err) {
                 set_error(fetch_err.message)
@@ -31,6 +35,7 @@ export function usePrivateChat(other_user_id: string){
 
             set_msg(data as private_msg[])
             set_loading(false)
+            first_load = false
         }
 
         fetch_msg()
