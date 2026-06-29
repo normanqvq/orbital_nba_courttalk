@@ -112,8 +112,8 @@ export function PrivateChat(){
     }
 
     // show msg list
-     const msg_lst = []
-     for (let i = 0; i < msg.length; i++) {
+    const msg_lst = []
+    for (let i = 0; i < msg.length; i++) {
         const m = msg[i]
         let me = false // distinguish msg on left(others)/right(myself)
         if (user && m.sender_id === user.id) {
@@ -168,6 +168,32 @@ export function PrivateChat(){
             )
         } else {
             // Others' msg
+            msg_lst.push(
+                <div key = {m.id} className = "flex items-start gap-3 pr-20 pl-52">
+
+                    
+                    {other_prof?.avatar_url ? (
+                        <img src = {other_prof.avatar_url} className = "w-9 h-9 rounded-full object-cover shrink-0"/>
+                    ) : (
+                        <div className = "w-9 h-9 rounded-full bg-gray-600 flex items-center justify-center text-white text-sm font-bold shrink-0">
+                            {other_prof?.username?.charAt(0).toUpperCase() || '?'}
+                        </div>
+                    )}
+
+                    <div>
+
+                        <div className = "flex items-center gap-2 mb-1">
+                            <span className = "text-white text-sm font-bold">{other_prof?.username || 'User'}</span>
+                            <span className = "text-gray-400 text-xs">{format_time(m.created_at)}</span>
+                        </div>
+
+                        <div className = "bg-gray-800 rounded-xl px-4 py-2 max-w-xs">
+                            <p className = "text-white text-base">{m.body}</p>
+                        </div>
+
+                    </div>
+                </div>
+            )
         }
      }
 
@@ -195,7 +221,33 @@ export function PrivateChat(){
                     </div>
                 </div>
 
+                <div className = "flex flex-col gap-3 mb-24">
+                    {msg_lst}
+                </div>
+
             </div>
+
+            {/* input bar */}
+            <div className = "fixed bottom-0 left-0 right-0 z-20 p-4">
+                <div className = "max-w-3xl mx-auto flex gap-2">
+                    
+                    <input
+                        value = {input}
+                        onKeyDown = {(e) => {
+                            if (e.key === 'Enter') handle_send()
+                        }}
+                        onChange = {(e) => set_input(e.target.value)}
+                        placeholder = "Type a message..."
+                        className = "flex-1 bg-gray-800 text-white px-4 py-2 rounded-lg border border-gray-600"
+                    />
+
+                    <button onClick = {handle_send} className = "bg-orange-500 hover:bg-orange-700 text-white px-4 py-2 rounded-lg">
+                        Send
+                    </button>
+
+                </div>
+            </div>
+
 
             
 
