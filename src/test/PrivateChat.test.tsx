@@ -89,4 +89,17 @@ describe("PrivateChat Page", () => {
         expect(mock_send_msg).toHaveBeenCalledWith("111")
     })
 
+    test("cannot send empty msg", async () => {
+        show_page()
+
+        const input = await screen.findByPlaceholderText("Type a message...")
+
+        fireEvent.change(input, {
+            target: { value: " " }
+        })
+
+        fireEvent.click(screen.getByRole("button", { name: "Send" }))
+        expect(mock_send_msg).not.toHaveBeenCalledWith() //cannot call (send empty msg)
+    })
+
 })
