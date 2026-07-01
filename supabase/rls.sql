@@ -266,8 +266,30 @@ using (auth.uid() = sender_id);
 
 grant select, insert, update on private_msg to authenticated;
 
+-- only SERVICE_ROLE_KEY can write in, synced from balldontlie
+alter table players enable row level security;
+
+create policy "Anyone can read players"
+on players for select
+using (true);
+
+grant select on players to anon;
+grant select on players to authenticated;
+
+-- same as players, edge function writes, users just read
+alter table season_avg enable row level security;
+
+create policy "Anyone can read season averages"
+on season_avg for select
+using (true);
+
+grant select on season_avg to anon;
+grant select on season_avg to authenticated;
+
 grant usage on schema public to service_role;
 grant select, insert, update on table public.games to service_role;
 grant select, insert, update on table public.game_stats to service_role; -- as updates in table,must use public.
+grant select, insert, update on table public.players to service_role;
+grant select, insert, update on table public.season_avg to service_role;
 
 
