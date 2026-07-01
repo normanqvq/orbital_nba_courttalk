@@ -7,12 +7,12 @@ import type { posts, profiles } from '../types'
 
 
 
-import { Calendar, Star, MessageSquare, FileText, Pin, Users, Eye, ThumbsUp, TrendingUp,} from 'lucide-react'
+import { Calendar, Star, MessageSquare, FileText, Pin, Users, Eye, ThumbsUp, TrendingUp, Send} from 'lucide-react'
 
 // rating row with the joined game info from supabase
 interface rt_in_game {
     id: string
-    user_id: string
+    user_id: string 
     game_id: string
     player_id: string
     score: number
@@ -31,6 +31,8 @@ function UserProfile(){
     const { userId } = useParams<{ userId: string }>()
     const [is_following, set_is_following] = useState(false)
     const [follow_loading, set_follow_loading] = useState(false)
+
+    const [show_pm, set_show_pm] = useState(false)
 
     useEffect(() => {
         if (!loading && user && userId === user.id) {
@@ -486,9 +488,39 @@ function UserProfile(){
                         <p className='text-gray-400 text-sm flex items-center gap-1'><FileText size = {14}/>Articles</p>
                     </div>
 
+                    
+
+                    {!isOwnProfile && (
+                        <div className='bg-gray-950 border border-green-500 hover:border-green-800 rounded-xl p-4'
+                            onClick = {() => {
+                                if (is_following) {
+                                    navi(`/dm/${userProfile.id}`)
+                                } else {
+                                    set_show_pm(true)
+                                    setTimeout(() => set_show_pm(false), 3000)
+                                }
+                            }}
+                        >
+                        
+                            <p className='text-2xl text-white font-bold'><Send size={20} /></p>
+                            <p className='text-gray-400 text-base font-semibold flex items-center gap-1'>Private Chat</p>
+    
+                        </div>
+                    )}
+
+                    
+
                   
 
                 </div>
+
+                {show_pm && (
+                    <div className="px-6 py-2">
+                        <p className="text-red-400 text-sm bg-red-900/30 border border-red-700 rounded-lg px-4 py-2">
+                            Please follow this user first before starting a private chat.
+                        </p>
+                    </div>
+                )}
 
                 {/* Selection Button: ratings posts articles */}
                 <div className = "flex gap-4 px-6 mt-4">
@@ -513,6 +545,8 @@ function UserProfile(){
                         <FileText size = {14} />
                         Articles
                     </button>
+
+                    
 
                 </div>
 
@@ -572,5 +606,4 @@ function UserProfile(){
 
 export default UserProfile
 
-// Next Version: Add admin profile -- bit different with users'
-// Next next version: Add "Moderation button" to check moderation: for admins.
+

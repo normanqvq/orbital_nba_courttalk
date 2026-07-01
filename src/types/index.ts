@@ -158,3 +158,13 @@ export interface chat_msg_hide{
     msg_id: string
     created_at: string
 }
+
+export interface private_msg {
+    id: string
+    sender_id: string
+    receiver_id: string
+    body: string
+    deleted_at: string | null
+    created_at: string
+    profiles: { username: string; avatar_url: string } | null
+}

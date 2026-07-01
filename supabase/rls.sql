@@ -249,6 +249,23 @@ using (exists (select 1 from profiles where id = auth.uid() and is_admin = true)
 grant select on reports to anon;
 grant select, insert, update on reports to authenticated;
 
+-- private_msg: only the 2 people in the chat can read/write
+alter table private_msg enable row level security;
+
+create policy "Users can read own private messages"
+on private_msg for select
+using (auth.uid() = sender_id or auth.uid() = receiver_id);
+
+create policy "Users can insert own private message"
+on private_msg for insert
+with check (auth.uid() = sender_id);
+
+create policy "Sender can soft-delete own message"
+on private_msg for update
+using (auth.uid() = sender_id);
+
+grant select, insert, update on private_msg to authenticated;
+
 grant usage on schema public to service_role;
 grant select, insert, update on table public.games to service_role;
 grant select, insert, update on table public.game_stats to service_role; -- as updates in table,must use public.
