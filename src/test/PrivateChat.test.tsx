@@ -22,7 +22,7 @@ vi.mock("../hooks/usePrivateChat", () => ({
     }),
 }))
 
-// fake supabase here, no real db call, vitest auto search related table, don hv to decide by us
+// fake supabase here, no real db call, component call from table, don hv to decide by us
 vi.mock("../lib/supabase", () => ({
     default: {
         from: (table: string) => {
