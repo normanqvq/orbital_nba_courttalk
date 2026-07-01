@@ -46,7 +46,7 @@ vi.mock("../lib/supabase", () => ({
                         eq: () => ({
                             single: async () => ({
                                 data: {
-                                    id: 'pther',
+                                    id: 'other',
                                     username: '111',
                                     avatar_url: null,
                                 },
