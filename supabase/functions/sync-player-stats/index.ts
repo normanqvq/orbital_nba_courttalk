@@ -36,11 +36,38 @@ const balldontlie_key = Deno.env.get("BALLDONTLIE_API_KEY")!
 
 const supabase = createClient(supabase_url, supabase_key)
 
+
 serve(async () => {
     const all_players: balldontlie_players[] = []
     let page = 1
 
+    if (!balldontlie_key){
+        console.error("MISSING KEY!")
+        return new Response("Missing API Key", {status: 500})
+    }
+
+
+
     while (true) {
         const url = `https://api.balldontlie.io/v1/players?per_page=100&page=${page}`
+        const res = await fetch(url, {
+            headers: {
+                Authorization: balldontlie_key
+            }
+        })
+        if (!res.ok){
+            console.error("balldontlie API Error:", res.status)
+            return new Response("balldontlie API Error", {status: 500})
+        }
+
+        const json = await res.json()
+
+        if (json.data.length === 0) break  // no more players
+
+        all_players.push(...json.data)
+        page++
     }
+
+    return new Response("OK")
 })
+
