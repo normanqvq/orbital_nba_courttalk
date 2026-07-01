@@ -99,7 +99,7 @@ describe("PrivateChat Page", () => {
         })
 
         fireEvent.click(screen.getByRole("button", { name: "Send" }))
-        expect(mock_send_msg).not.toHaveBeenCalledWith() //cannot call (send empty msg)
+        expect(mock_send_msg).not.toHaveBeenCalled() //cannot call (send empty msg)
     })
 
 })
