@@ -2,10 +2,11 @@
 
 import { useState } from "react"
 import { Search } from "lucide-react"
-import { Link } from 'react-router-dom'
 
-import {PlayersData} from "../data/playerData"
-import type {PlayerStats} from "../data/playerData"
+import { usePlayers } from "../hooks/usePlayers"
+import { sortPlayers } from "../lib/sortPlayers"
+import type { Method } from "../lib/sortPlayers"
+import type { players } from "../types"
 
 const METHODS = [
   { value: "scores",   label: "Scores"      },
@@ -17,14 +18,14 @@ const METHODS = [
 
 ] as const
 
-type Method = typeof METHODS[number]["value"]
-
 const baseStyle = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold tracking-wide transition"
 const activeStyle = "bg-white/10 text-orange-400 ring-1 ring-white/20"
 const inactiveStyle = "text-white/40 hover:bg-white/5 hover:text-white/70"
 
 function Players() {
   const [method, setMethod] = useState<Method>("scores")
+  const season = 2025
+  const { players, loading, error } = usePlayers({ season })
 
   return (
     <main className="min-h-[295px] bg-court-black pt-[100px]">
@@ -49,7 +50,9 @@ function Players() {
 
               
               <div className=" p-4">
-                <PlayerList players={PlayersData} method={method} />
+                {loading && <p className="text-gray-400">Loading players...</p>}
+                {error && <p className="text-red-400">{error}</p>}
+                {!loading && !error && <PlayerList players={players} method={method} />}
               </div>
 
           </div>
@@ -94,104 +97,86 @@ function SearchBar() {
   )
 }
 
-export function sortPlayers({players, method}: {players: PlayerStats[], method: Method}){
-  return [...players].sort((a, b) => {
-    if (method === "name") return a.name.localeCompare(b.name) 
-    if (method === "scores") return b.scores - a.scores
-    if (method === "rebounds") return b.rebounds - a.rebounds
-    if (method === "assists") return b.assists - a.assists
-    if (method === "FGP") return b.FGP - a.FGP
-    if (method === "FTP") return b.FTP - a.FTP
-    return 0
-  })
-
-      
-}
 
 
 
 
 
-function PlayerList({ players, method }: { players: PlayerStats[], method: Method }) {
-  const sortedPlayerList=sortPlayers({players, method})
+function PlayerList({ players, method }: { players: players[], method: Method }) {
+  const sortedPlayerList = sortPlayers({players, method})
   return (
-      
-   
       <div className="flex flex-col gap-1 max-h-full overflow-y-auto h-[800px]">
-        {sortedPlayerList.map((player, index)=>(
-          <PlayerCard key={player.name} player={player} rank={index+1}/>
-        ))
-        }
-        
+        {sortedPlayerList.map((player, index) => (
+          <PlayerCard key={player.api_player_id} player={player} rank={index + 1}/>
+        ))}
       </div>
-    
-
   )
-
 }
 
 
 
 
 
-function PlayerCard({ player, rank }: {player: PlayerStats, rank: number}){
+function PlayerCard({ player, rank }: {player: players, rank: number}){
+  const avg = player.season_avg[0]
+  const full_name = player.first_name + " " + player.last_name
 
-  
+  if (!avg) return null
+
   return (
-    
-    <Link to={`players/${player.name}`}>
       <div className="flex  gap-20 bg-court-panelSoft rounded-lg p-4 max-h-20">
-        
-        <div className="flex w-60 font-bold text-white/70">    
-            
+
+        <div className="flex w-60 font-bold text-white/70">
+
             <div className="w-8 text-center text-sm font-bold text-white/70">
               {rank}
             </div>
 
             <img className="rounded-full w-15 h-15 object-cover"
-            
-            src={player.image}
+              src={`https://cdn.nba.com/headshots/nba/latest/260x190/${player.api_player_id}.png`}
             />
 
             <div className="w-8 text-center text-sm font-bold text-white/70">
-              {player.name}
+              {full_name}
             </div>
 
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.team}
+          {player.team_name}
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.position}
+          {player.position ?? "-"}
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.scores} PTS
+          {avg.pts} PTS
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.rebounds} REB
+          {avg.reb} REB
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.assists} AST
+          {avg.ast} AST
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.FGP}%
+          {show_pct(avg.fg_pct)}
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.FTP}%
+          {show_pct(avg.ft_pct)}
         </div>
       </div>
-
-        
-
-    </Link>
-
   )
 }
+
+function show_pct(pct: number | null) {
+  if (pct === null) return "-"
+
+  return (pct * 100).toFixed(1) + "%"
+}
+
 export default Players
