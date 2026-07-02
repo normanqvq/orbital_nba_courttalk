@@ -168,3 +168,33 @@ export interface private_msg {
     created_at: string
     profiles: { username: string; avatar_url: string } | null
 }
+
+export interface players {
+    id: string
+    api_player_id: number
+    first_name: string
+    last_name: string
+    position: string | null
+    team_abbr: string
+    team_name: string
+    jersey_number: string | null
+    created_at: string
+    season_avg: season_avg[] // joined from season_avg table
+}
+
+export interface season_avg {
+    id: string
+    api_player_id: number
+    season: number
+    pts: number
+    reb: number
+    ast: number
+    stl: number
+    blk: number
+    fg_pct: number | null
+    ft_pct: number | null
+    fg3_pct: number | null
+    games_played: number
+    min: string | null
+    created_at: string
+}
