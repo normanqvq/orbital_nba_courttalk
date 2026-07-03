@@ -4,6 +4,7 @@ import type { posts } from "../types"
 
 interface posts_filter {
     topic?: string
+    team_tag?: string
 }
 
 export function usePosts(filter?: posts_filter) {
@@ -21,6 +22,10 @@ export function usePosts(filter?: posts_filter) {
 
                 if (filter?.topic) {
                     query = query.contains('topics', [filter.topic])
+                }
+
+                if (filter?.team_tag) {
+                    query = query.contains('team_tags', [filter.team_tag])
                 }
 
                 const { data, error: fetch_err } = await query
@@ -58,7 +63,7 @@ export function usePosts(filter?: posts_filter) {
             supabase.removeChannel(channel)
         }
 
-    }, [filter?.topic])
+    }, [filter?.topic, filter?.team_tag])
 
     // Add sending post logic --> finished by Jinhan.
     async function send_post(title: string, body: string, image_url: string, topics: string[], team_tags: string[], tags: string[]) {

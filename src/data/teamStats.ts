@@ -134,7 +134,7 @@ export const TeamsData: Team[] = [
         backgroundColor: "#E03A3E"
     },{
         abbr: "LAC",
-        name: "Los Angeles Clippers",
+        name: "LA Clippers",
         conference: "Western",
         image: getLogo("LAC"),
         ranking: 12,
