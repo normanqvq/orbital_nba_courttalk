@@ -22,9 +22,11 @@ const baseStyle = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-s
 const activeStyle = "bg-white/10 text-orange-400 ring-1 ring-white/20"
 const inactiveStyle = "text-white/40 hover:bg-white/5 hover:text-white/70"
 
+const seasonss = [2025, 2024, 2023, 2022, 2021] as const
+
 function Players() {
   const [method, setMethod] = useState<Method>("scores")
-  const season = 2025
+  const [season, setSeason] = useState(2025)
   const { players, loading, error } = usePlayers({ season })
 
   return (
@@ -35,8 +37,11 @@ function Players() {
 
             {/* lhs sidebar */}
             <div className="min-h-screen border-r border-orange-400 bg-black/10 lg:min-h-full">
-              <div className="p-1">
+              <div className="flex flex-col gap-3 p-1">
                 <SelectionMethodBar method={method} changeState={setMethod} />
+                <div className="border-t border-white/10" />
+                <p className="px-3 py-2.5 text-sm font-semibold tracking-wide text-white/40">Seasons</p>
+                <SeasonSelect season={season} changeSeason={setSeason} />
               </div>
             </div>
 
@@ -97,6 +102,30 @@ function SearchBar() {
   )
 }
 
+function SeasonSelect({ season, changeSeason }: { season: number, changeSeason: (s: number) => void }) {
+  const options = []
+  for (let i = 0; i < seasonss.length; i++) {
+    const s = seasonss[i]
+    const isActive: boolean = season === s
+    options.push(
+      <button
+        key={s}
+        className={`${baseStyle} ${isActive ? activeStyle : inactiveStyle}`}
+        onClick={() => changeSeason(s)}
+        type="button"
+      >
+        {s}-{s + 1} {/* 2025-2026 */}
+      </button>
+    )
+  }
+
+  return (
+    <nav className="flex flex-col gap-3">
+      {options}
+    </nav>
+  )
+}
+
 
 
 
@@ -132,11 +161,13 @@ function PlayerCard({ player, rank }: {player: players, rank: number}){
               {rank}
             </div>
 
-            <img className="rounded-full w-15 h-15 object-cover"
-              src={`https://cdn.nba.com/headshots/nba/latest/260x190/${player.api_player_id}.png`}
-            />
+            <div className="rounded-full w-15 h-15 bg-zinc-600 flex items-center justify-center text-white font-bold">
+              {player.first_name[0]}{player.last_name[0]}
 
-            <div className="w-8 text-center text-sm font-bold text-white/70">
+              {/* Limitation: cannot fetch players avatar by using balldontlie API, it doesnt have */}
+            </div>
+
+            <div className="ml-3 text-sm font-bold text-white/70">
               {full_name}
             </div>
 
