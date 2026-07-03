@@ -90,21 +90,22 @@ const [show_report, set_show_report] = useState(false)
             </div>
 
           <div className="mb-4 flex items-center gap-3 text-sm text-white/90">
-              <div
-                className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black text-white"
-                style={{ background: article.avatar_color }}
-              >
-                {article.author_initials}
-              </div>
-              <span className="text-lg">{article.author_name}</span>
-              <span className="mx-1">•</span>
-              <span>{new Date(article.created_time).toLocaleString()}</span>
-           
-              <span className={`${baseStyle} py-0.5 px-2 text-[10px] rounded-full text-orange-400 ${activeStyle} mb-4 ml-auto inline-flex`}>
-                {article.topics }
-              </span>
-          </div>
-          
+                      <Link to={`/userProfile/${article.user_id}`} className="flex items-center gap-2">
+                        <div
+                          className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black text-white"
+                          style={{ background: article.avatar_color }}
+                        >
+                          {article.author_initials}
+                        </div>
+                      </Link>
+                      <span className="text-lg">{article.author_name}</span>
+                      <span className="mx-1">•</span>
+                      <span>{new Date(article.created_time).toLocaleString()}</span>
+                   
+                      <span className={`${baseStyle} py-0.5 px-2 text-[10px] rounded-full text-orange-400 ${activeStyle} mb-4 ml-auto inline-flex`}>
+                        {article.topics }
+                      </span>
+                  </div>
 
 
             <h1 className="mb-4 text-2xl font-bold font-serif text-white leading-snug">

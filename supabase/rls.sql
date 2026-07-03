@@ -199,6 +199,9 @@ grant select, insert, update, delete on comments to authenticated;
 grant select on comment_likes to anon;
 grant select, insert, delete on comment_likes to authenticated;
 
+grant select on post_likes to anon;
+grant select, insert, delete on post_likes to authenticated;
+
 grant select on chat_msg to anon;
 grant select, insert, update on chat_msg to authenticated;
 
@@ -226,6 +229,30 @@ using (exists (select 1 from profiles where id = auth.uid() and is_admin = true)
 create policy "Admins can update comments"
 on comments for update
 using (exists (select 1 from profiles where id = auth.uid() and is_admin = true));
+
+
+alter table post_likes enable row level security;
+
+
+create policy "Allow read post likes"
+on post_likes
+for select
+to public
+using (true);
+
+
+create policy "Allow insert post likes"
+on post_likes
+for insert
+to authenticated
+with check (liker_user_id = auth.uid());
+
+
+create policy "Allow delete post likes"
+on post_likes
+for delete
+to authenticated
+using (liker_user_id = auth.uid());
 
 -- reports: users submit their own; admin reviews all
 alter table reports enable row level security;
@@ -269,5 +296,4 @@ grant select, insert, update on private_msg to authenticated;
 grant usage on schema public to service_role;
 grant select, insert, update on table public.games to service_role;
 grant select, insert, update on table public.game_stats to service_role; -- as updates in table,must use public.
-
 

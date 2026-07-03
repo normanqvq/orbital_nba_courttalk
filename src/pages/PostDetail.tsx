@@ -1,23 +1,67 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect} from "react"
 import { ThumbsUp, MessageCircle, Share2, ArrowLeft, AlertTriangle } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 import CommentSection from "../components/CommentSection"
 import ReportModal from "../components/ReportModal"
 import { usePost } from "../hooks/usePostDetail"
+import { useAuth } from "../hooks/useAuth"
+import supabase from "../lib/supabase"
+import { useNavigate } from "react-router-dom";
+
 
 const baseStyle = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-lg font-medium tracking-wide transition"
 const activeStyle = "bg-white/10 text-orange-400 ring-1 ring-white/20"
 
 
 
-export function ActionBar({likes, comments, shares}: {likes: number, comments: number, shares: number}) {
-  const [liked, setLiked] = useState(false)
+export function ActionBar({likes, comments, shares, user, supabase, postId, is_liked}: {likes: number, comments: number, shares: number, user: any, supabase: any, postId: string, is_liked: boolean}) {
+  
+  const navigate = useNavigate()
+  const [like_loading, set_like_loading] = useState(false)
+  const [isLiked, setIsLiked] = useState(is_liked)
+  const [likeCount, setLikeCount] = useState(likes)
+
+  useEffect(() => {
+    setIsLiked(is_liked)
+    setLikeCount(likes)
+  }, [is_liked, likes, postId])
+
+  
   
 
-  function handleLike() {
-    setLiked(v => !v)
+
+  async function handleLike() {
+
+    if(!user){
+      navigate('/login')
+      return
+    }
+    set_like_loading(true)
+    const oldLiked = isLiked
+    const oldCount = likeCount
+    const nextLiked = !isLiked
+
+    setIsLiked(nextLiked)
+    setLikeCount(nextLiked ? likeCount + 1 : Math.max(0, likeCount - 1))
+
+    try {
+      if (oldLiked) {
+        const { error } = await supabase.from('post_likes').delete().eq('post_id', postId).eq('liker_user_id', user.id)
+        if (error) throw error
+        
+      } else {
+        const { error } = await supabase.from('post_likes').insert({ post_id: postId, liker_user_id: user.id })
+        if (error) throw error
+      }
+    } catch (error) {
+      setIsLiked(oldLiked)
+      setLikeCount(oldCount)
+      console.error("Error toggling like:", error)
+    } finally {
+      set_like_loading(false)
+    }
   }
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 backdrop-blur">
@@ -25,13 +69,14 @@ export function ActionBar({likes, comments, shares}: {likes: number, comments: n
         <button
           type="button"
           onClick={handleLike}
-          className={`${baseStyle} ${ liked
+          disabled={like_loading}
+          className={`${baseStyle} ${ isLiked
               ? "text-orange-400"
               : "text-white/40 hover:text-white/70"
           }`}
         >
           <ThumbsUp className="h-8 w-8" />
-          {likes}
+          {like_loading ? "..." : likeCount}
         </button>
 
         <button
@@ -59,8 +104,9 @@ export function ActionBar({likes, comments, shares}: {likes: number, comments: n
 
 export default function PostDetail() {
 const { postId } = useParams()
-const { post, loading, error } = usePost(postId)
+const { post, loading, error, like_count, is_liked} = usePost(postId)
 const [show_report, set_show_report] = useState(false)
+const { user } = useAuth()
 
   if (loading) {
     return <main className="min-h-screen bg-black pt-[120px] px-6 text-white">Loading...</main>
@@ -147,9 +193,13 @@ const [show_report, set_show_report] = useState(false)
         </div>
       </section>
       <ActionBar
-          likes={post.num_of_likes}
+          is_liked={is_liked}
+          likes={like_count}
           comments={post.num_of_comments}
           shares={post.num_of_shares}
+          user={user}
+          supabase={supabase}
+          postId={post.id}
         />
 
       {show_report && (

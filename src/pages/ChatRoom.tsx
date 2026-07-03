@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect} from "react";
 import { useParams, Link } from "react-router-dom";
 import { useChat } from "../hooks/useChat";
 import { useAuth } from "../hooks/useAuth";
 import { TeamLogos } from "../data/teamLogo";
+import supabase from "../lib/supabase";
 
 function ChatRoom(){
 
     const { teamAbbr } = useParams()
     const { user } = useAuth()
     const { msg, online_count, loading, send_msg, del_for_all, del_for_me } = useChat(teamAbbr!)
+    const [username, set_username] = useState('')
 
     let team_info = TeamLogos[0]
     for (let i = 0; i < TeamLogos.length; i++) {
@@ -21,6 +23,26 @@ function ChatRoom(){
     const [input, set_input] = useState('')
     const [open_callmenu, set_open_callmenu] = useState<string | null>(null)
     const [can_del_all, set_can_del_all] = useState(false)
+
+     useEffect(() => {
+        if (!user) return
+        async function fetch_profile(){
+            const { data, error } = await supabase.from('profiles').select('*').eq('id', user!.id).single()
+
+            if (error){
+                console.error('fetch profile failed:', error.message)
+                return
+            }
+
+            if (data){
+                set_username(data.username || '')
+                
+
+              
+            }
+        }
+        fetch_profile()
+    }, [user])
 
     async function handle_send(){
         if (input.trim() === '') {
@@ -40,6 +62,7 @@ function ChatRoom(){
     if (loading) {
         return <div className="text-center text-gray-400 mt-20">Loading chat...</div>
     }
+    
 
     const msg_lst = []
     for (let i = 0; i < msg.length; i++) {
@@ -70,7 +93,7 @@ function ChatRoom(){
                                 set_can_del_all(mins <= 5)
                             }} className = "text-gray-400 hover:text-white transition text-lg leading-none">⋮</button>
 
-                            <span className = "text-white text-sm font-bold">You</span>
+                            <span className = "text-white text-sm font-bold">{username}</span>
                             <span className = "text-gray-400 text-xs">{format_time(m.created_at)}</span>
                         </div>
 
@@ -90,9 +113,10 @@ function ChatRoom(){
                         )}
                     </div>
                     
-                    <div className = "w-9 h-9 rounded-full bg-orange-500 flex items-center justify-center text-white text-xs font-bold shrink-0">
-                        Y
-                    </div>
+                    <Link to={'/userProfile/' + m.user_id}
+                    className = "w-9 h-9 rounded-full bg-orange-500 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                        {username.charAt(0).toUpperCase()}
+                    </Link>
                 </div>
             )
 
