@@ -10,6 +10,9 @@ import { AllGamesData } from '../data/gameData';
 import type {Post} from '../data/postData'
 import { postData } from '../data/postData';
 
+import { usePlayers } from '../hooks/usePlayers'
+import type { players } from "../types"
+
 
 
 type CategoryId = "players" | "games" | "posts" | "articles"
