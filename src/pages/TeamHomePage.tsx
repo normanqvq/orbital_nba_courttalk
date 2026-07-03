@@ -2,8 +2,6 @@ import {ThumbsUp, MessageCircle} from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { TeamsData } from '../data/teamStats';
 import {useState} from 'react'
-import type {PlayerStats} from "../data/playerData"
-import { PlayersData } from '../data/playerData';
 import { Link } from 'react-router-dom'
 import type {GameStats} from '../data/gameData'
 import { AllGamesData } from '../data/gameData';
@@ -50,79 +48,66 @@ function CategoryTabs(
     
    
 }
-function PlayerList({ players}: { players: PlayerStats[]}) {
-  
+function PlayerList({ players}: { players: players[]}) {
   return (
-      
-   
       <div className="flex flex-col gap-4 max-h-full overflow-y-auto h-[800px]">
         {players.map((player)=>(
-          <PlayerCard key={player.name} player={player}/>
+          <PlayerCard key={player.api_player_id} player={player}/>
         ))
         }
-        
       </div>
-    
-
   )
-
 }
-function PlayerCard({ player}: {player: PlayerStats}){
 
-  
+function PlayerCard({ player}: {player: players}){
+  const avg = player.season_avg[0]
+  const full_name = player.first_name + " " + player.last_name
+
+  if (!avg) return null
+
   return (
-    
-    <Link to={`players/${player.name}`}>
       <div className="flex  gap-20 bg-court-panel rounded-lg p-4 max-h-20 hover:bg-orange-600 transition">
-        
-        <div className="flex w-60 font-bold text-white/70">    
-            
-            
 
-            <img className="rounded-full w-15 h-15 object-cover"
-            
-            src={player.image}
-            />
+        <div className="flex w-60 font-bold text-white/70">
 
-            <div className="w-8 text-center text-sm font-bold text-white/70">
-              {player.name}
+            <div className="rounded-full w-15 h-15 bg-zinc-600 flex items-center justify-center text-white font-bold">
+              {player.first_name[0]}{player.last_name[0]}
+            </div>
+
+            <div className="ml-3 text-sm font-bold text-white/70">
+              {full_name}
             </div>
 
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.team}
+          {player.team_name}
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.position}
+          {player.position ?? "-"}
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.scores} PTS
+          {avg.pts} PTS
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.rebounds} REB
+          {avg.reb} REB
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.assists} AST
+          {avg.ast} AST
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.FGP}%
+          {avg.fg_pct !== null ? (avg.fg_pct * 100).toFixed(1) + "%" : "-"}
         </div>
 
         <div className="w-8 text-center text-sm font-bold text-white/70">
-          {player.FTP}%
+          {avg.ft_pct !== null ? (avg.ft_pct * 100).toFixed(1) + "%" : "-"}
         </div>
       </div>
-
-        
-
-    </Link>
-
   )
 }
 function GameList({ games }: { games: GameStats[] }) {
@@ -237,6 +222,7 @@ function PostCard({ post }: { post: Post }) {
 export default function TeamHomePage(){
     const { teamAbbr } = useParams()
     const [category, setCategory] = useState<CategoryId>("players")
+    const { players } = usePlayers({ team_abbr: teamAbbr })
 
     const teamData = TeamsData.find(team => team.abbr === teamAbbr)
     if (!teamData) {
@@ -290,7 +276,7 @@ export default function TeamHomePage(){
             <div className="bg-court-panelSoft rounded-lg p-6  w-full h-full">
             
                 
-                {category === "players" && <PlayerList players={PlayersData} />}
+                {category === "players" && <PlayerList players={players} />}
 
                 {category === "games" && <GameList games={AllGamesData} />}
 
