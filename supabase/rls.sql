@@ -292,4 +292,14 @@ grant select, insert, update on table public.game_stats to service_role; -- as u
 grant select, insert, update on table public.players to service_role;
 grant select, insert, update on table public.season_avg to service_role;
 
+alter table teams enable row level security;
+
+create policy "Anyone can read teams"
+on teams for select
+using (true);
+
+grant select on teams to anon;
+grant select on teams to authenticated;
+grant select, insert, update on table public.teams to service_role;
+
 

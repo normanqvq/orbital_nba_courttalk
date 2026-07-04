@@ -271,3 +271,16 @@ create table season_avg (
 );
 
 create index idx_season_avg_player on season_avg (api_player_id);
+
+create table teams (
+    id uuid primary key default gen_random_uuid(),
+    team_abbr text not null,
+    team_name text not null,
+    conference text not null,
+    wins int not null default 0,
+    losses int not null default 0,
+    conference_rank int,
+    season int not null,
+    created_at timestamptz not null default now(),
+    unique (team_abbr, season)
+);

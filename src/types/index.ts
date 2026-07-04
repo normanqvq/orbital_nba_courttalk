@@ -198,3 +198,15 @@ export interface season_avg {
     min: string | null
     created_at: string
 }
+
+export interface teams {
+    id: string
+    team_abbr: string
+    team_name: string
+    conference: string
+    wins: number
+    losses: number
+    conference_rank: number | null
+    season: number
+    created_at: string
+}
