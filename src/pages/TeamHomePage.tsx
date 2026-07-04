@@ -1,15 +1,14 @@
 import {ThumbsUp, MessageCircle} from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { TeamsData } from '../data/teamStats';
+import { TeamLogos } from '../data/teamLogo';
 import {useState} from 'react'
 import { Link } from 'react-router-dom'
-import type {GameStats} from '../data/gameData'
-import { AllGamesData } from '../data/gameData';
-import type {Post} from '../data/postData'
-import { postData } from '../data/postData';
-
 import { usePlayers } from '../hooks/usePlayers'
-import type { players } from "../types"
+import { useGames } from '../hooks/useGames'
+import { usePosts } from '../hooks/usePosts'
+import { useArticles } from '../hooks/useArticles'
+import type { players, games, posts, articles } from "../types"
 
 
 
@@ -110,7 +109,7 @@ function PlayerCard({ player}: {player: players}){
       </div>
   )
 }
-function GameList({ games }: { games: GameStats[] }) {
+function GameList({ games }: { games: games[] }) {
   
   return (
       <div className="flex flex-col gap-4 max-h-full overflow-y-auto h-[800px]">
@@ -122,7 +121,30 @@ function GameList({ games }: { games: GameStats[] }) {
       </div>
   )
 }
-function GameCard({ game }: { game: GameStats }) {
+function GameCard({ game }: { game: games }) {
+    // team logo using full name
+    const home_logo = TeamLogos.find(t => t.team === game.home_team)
+    const away_logo = TeamLogos.find(t => t.team === game.away_team)
+
+    let home_city = game.home_team
+    let home_img = ""
+    let away_city = game.away_team
+    let away_img = ""
+
+    if (home_logo){
+        home_city = home_logo.city
+        home_img = home_logo.image
+    }
+
+    if (away_logo){
+        away_city = away_logo.city
+        away_img = away_logo.image
+    }
+
+    // change db time into date and time text
+    const dt = new Date(game.scheduled_at)
+    const date_str = dt.toLocaleDateString()
+    const time_str = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
     
 
@@ -136,16 +158,13 @@ function GameCard({ game }: { game: GameStats }) {
 
                 <div className="flex flex-col items-center justify-center w-20 shrink-0">
                     <p className="text-sm text-zinc-400">Time</p>
-                    <p className="text-xl font-bold text-white">{game.time}</p>
-                    <p className="text-sm text-zinc-400">{game.date}</p>
+                    <p className="text-xl font-bold text-white">{time_str}</p>
+                    <p className="text-sm text-zinc-400">{date_str}</p>
                 </div>
 
                 <div className="flex flex-col flex-1 gap-3">
-
-                    <TeamLine city={game.cityHost} image={game.imageHost} name={game.teamHost} score={game.scoreHost} />
-
-                    <TeamLine city={game.cityGuest} image={game.imageGuest} name={game.teamGuest} score={game.scoreGuest} />
-
+                    <TeamLine city={home_city} image={home_img} name={game.home_team} score={game.home_score} />
+                    <TeamLine city={away_city} image={away_img} name={game.away_team} score={game.away_score} />
                 </div>
 
                 <div className="flex flex-col items-center justify-center w-20 shrink-0">
@@ -163,12 +182,12 @@ type TeamLineProps = {
     city: string
     image: string
     name: string
-    score: number 
+    score: number | null
 }
 
 function TeamLine({ city, image, name, score }: TeamLineProps) {
     return (
-        
+
         <div className="grid grid-cols-[56px_1fr_auto] items-center gap-4">
             <img
                 src={image}
@@ -179,12 +198,12 @@ function TeamLine({ city, image, name, score }: TeamLineProps) {
                 <p className="truncate text-xs text-zinc-400">{city}</p>
                 <p className="truncate text-xl text-white font-medium">{name}</p>
             </div>
-            <p className="text-2xl font-light text-white">{score}</p>
+            <p className="text-2xl font-light text-white">{score ?? "-"}</p>
         </div>
     )
 }
 
-function PostList({ posts }: { posts: Post[] }) {
+function PostList({ posts }: { posts: posts[] }) {
     return (
         <div className="flex flex-col gap-4 max-h-full overflow-y-auto h-[800px]">
             {posts.map((post) => (
@@ -194,20 +213,51 @@ function PostList({ posts }: { posts: Post[] }) {
     )
 }
 
-function PostCard({ post }: { post: Post }) {
+function PostCard({ post }: { post: posts }) {
     return (
         <Link to={`/forum/${post.id}`} className="w-full">
             <div className="flex flex-col gap-2 bg-court-panel rounded-lg p-4 hover:bg-orange-600 transition">
                 <h3 className="text-lg font-bold text-white">{post.title}</h3>
-                <p className="text-sm text-zinc-400 line-clamp-2">{post.excerpt}</p>
+                <p className="text-sm text-zinc-400 line-clamp-2">{post.body}</p>
                 <div className="flex items-center gap-6 mt-2">
                     <div className="flex items-center gap-1 text-sm text-zinc-400">
                         <ThumbsUp className="w-4 h-4" />
-                        {post.likes}
+                        {post.num_of_likes}
                     </div>
                     <div className="flex items-center gap-1 text-sm text-zinc-400">
                         <MessageCircle className="w-4 h-4" />
-                        {post.comments}
+                        {post.num_of_comments}
+                    </div>
+                </div>
+            </div>
+        </Link>
+    )
+}
+
+function ArticleList({ articles }: { articles: articles[] }) {
+    return (
+        <div className="flex flex-col gap-4 max-h-full overflow-y-auto h-[800px]">
+            {articles.map((article) => (
+                <ArticleCard key={article.id} article={article} />
+            ))}
+        </div>
+    )
+}
+
+function ArticleCard({ article }: { article: articles }) {
+    return (
+        <Link to={`/articles/${article.id}`} className="w-full">
+            <div className="flex flex-col gap-2 bg-court-panel rounded-lg p-4 hover:bg-orange-600 transition">
+                <h3 className="text-lg font-bold text-white">{article.title}</h3>
+                <p className="text-sm text-zinc-400 line-clamp-2">{article.body}</p>
+                <div className="flex items-center gap-6 mt-2">
+                    <div className="flex items-center gap-1 text-sm text-zinc-400">
+                        <ThumbsUp className="w-4 h-4" />
+                        {article.num_of_likes}
+                    </div>
+                    <div className="flex items-center gap-1 text-sm text-zinc-400">
+                        <MessageCircle className="w-4 h-4" />
+                        {article.num_of_comments}
                     </div>
                 </div>
             </div>
@@ -223,8 +273,11 @@ export default function TeamHomePage(){
     const { teamAbbr } = useParams()
     const [category, setCategory] = useState<CategoryId>("players")
     const { players } = usePlayers({ team_abbr: teamAbbr })
-
     const teamData = TeamsData.find(team => team.abbr === teamAbbr)
+    const { games } = useGames({ team: teamData?.name })
+    const { posts } = usePosts({ team_tag: teamAbbr })
+    const { articles } = useArticles({ team_tag: teamAbbr })
+
     if (!teamData) {
         return <div className="min-h-screen flex items-center justify-center">
             <p className="text-2xl text-white">Team not found</p>
@@ -278,9 +331,11 @@ export default function TeamHomePage(){
                 
                 {category === "players" && <PlayerList players={players} />}
 
-                {category === "games" && <GameList games={AllGamesData} />}
+                {category === "games" && <GameList games={games} />}
 
-                {category === "posts" && <PostList posts={postData} />}
+                {category === "posts" && <PostList posts={posts} />}
+
+                {category === "articles" && <ArticleList articles={articles} />}
             </div>
         </div>
     
