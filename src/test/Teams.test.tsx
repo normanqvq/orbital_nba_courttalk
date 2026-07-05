@@ -45,6 +45,8 @@ function show_teams(){
 
 describe("Teams page", () => {
     beforeEach(() => {
+        mock_use_team.mockClear()
+
         // use fake teams because real db data can change
         mock_use_team.mockImplementation((filter) => {
             let team_data = [east_team]
@@ -86,5 +88,44 @@ describe("Teams page", () => {
             conference: "East",
             season: 2024
         })
+    })
+
+    test("default year is 2025", () => {
+        show_teams()
+
+        expect(mock_use_team).toHaveBeenCalledWith({
+            conference: "East",
+            season: 2025
+        })
+    })
+
+    test("can change west season", () => {
+        show_teams()
+
+        fireEvent.click(screen.getByRole("button", {
+            name: "Western Conference"
+        }))
+
+        fireEvent.click(screen.getByRole("button", {
+            name: "2024-2025"
+        }))
+
+        expect(mock_use_team).toHaveBeenLastCalledWith({
+            conference: "West",
+            season: 2024
+        })
+    })
+
+    test("check team card data", () => {
+        show_teams()
+
+        const team_link = screen.getByRole("link", {
+            name: /Boston Celtics/
+        })
+
+        expect(team_link).toHaveAttribute("href", "/team/BOS")
+        expect(team_link).toHaveTextContent("1")
+        expect(team_link).toHaveTextContent("61 wins")
+        expect(team_link).toHaveTextContent("21 losses")
     })
 })
