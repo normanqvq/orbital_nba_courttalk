@@ -16,9 +16,11 @@ const METHODS = [
 
   {value: "Eastern", label: "East Conference"   },
   {value: "Western", label: "Western Conference"   },
-  
+
 
 ] as const
+
+const seasons = [2025, 2024, 2023, 2022, 2021] as const
 
 type Method = typeof METHODS[number]["value"]
 
@@ -28,13 +30,14 @@ const inactiveStyle = "text-white/40 hover:bg-white/5 hover:text-white/70"
 
 function TeamsPage() {
   const [method, setMethod] = useState<Method>("Eastern")
+  const [season, setSeason] = useState(2025)
 
   let conf = "East"
   if (method === "Western") {
     conf = "West"
   }
 
-  const { teams } = useTeam({ conference: conf, season: 2024 })
+  const { teams } = useTeam({ conference: conf, season: season })
 
   return (
     <main className="min-h-[295px] bg-court-black pt-[100px]">
@@ -46,6 +49,9 @@ function TeamsPage() {
             <div className="min-h-screen border-r border-orange-400 bg-black/10 lg:min-h-full">
               <div className="p-1">
                 <SelectionMethodBar method={method} changeState={setMethod} />
+                <div className="border-t border-white/10" />
+                <p className="px-3 py-2.5 text-sm font-semibold tracking-wide text-white/40">Seasons</p>
+                <SeasonSelect season={season} changeSeason={setSeason} />
               </div>
             </div>
 
@@ -112,6 +118,29 @@ function SearchBar() {
 
 
 
+
+function SeasonSelect({ season, changeSeason }: { season: number, changeSeason: (s: number) => void }) {
+  const options = []
+  for (let i = 0; i < seasons.length; i++) {
+    const s = seasons[i]
+    const is_active = season === s
+    options.push(
+      <button
+        key={s}
+        className={`${baseStyle} ${is_active ? activeStyle : inactiveStyle}`}
+        onClick={() => changeSeason(s)}
+        type="button"
+      >
+        {s}-{s + 1}
+      </button>
+    )
+  }
+  return (
+    <nav className="flex flex-col gap-3">
+      {options}
+    </nav>
+  )
+}
 
 function TeamList({ teams }: { teams: teams[] }) {
   return (
