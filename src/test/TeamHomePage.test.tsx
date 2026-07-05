@@ -99,4 +99,24 @@ describe("Team home page", () => {
 
         expect(screen.getByText("Team not found")).toBeInTheDocument()
     })
+
+
+    // check team chat link
+    test("team chat link is correct", () => {
+        show_team("/team/LAL")
+
+        const chat_link = screen.getByRole("link", {
+            name: /Join Team Chat/
+        })
+
+        expect(chat_link).toHaveAttribute("href", "/chat/LAL")
+    })
+
+    // default show players
+    test("shows players tab by default", () => {
+        show_team("/team/LAL")
+
+        expect(screen.getByText("Player")).toBeInTheDocument()
+        expect(screen.getByText("PTS")).toBeInTheDocument()
+    })
 })
