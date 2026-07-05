@@ -243,3 +243,52 @@ $$ language plpgsql security definer set search_path to public;
 create trigger on_auth_user_created
     after insert on auth.users
     for each row execute function handle_new_user();
+
+-- player info from balldontlie /players
+create table players (
+    id uuid primary key default gen_random_uuid(),
+    api_player_id int unique not null, -- balldontlie player id, same as nba id
+    first_name text not null,
+    last_name text not null,
+    position text, -- "F", "G", "C"
+    team_abbr text not null,
+    team_name text not null,
+    jersey_number text,
+    created_at timestamptz not null default now()
+);
+
+
+-- season avg cached here so we dont call balldontlie every time someone loads Players page
+-- averages almost no change during season, syncing is enough once per day
+create table season_avg (
+    id uuid primary key default gen_random_uuid(),
+    api_player_id int not null references players(api_player_id),
+    season int not null, -- e.g. 2024 means the 2024-25 season
+    pts float not null default 0,
+    reb float not null default 0,
+    ast float not null default 0,
+    stl float not null default 0,
+    blk float not null default 0,
+    fg_pct float, -- null if no attempts
+    fg3_pct float,
+    ft_pct float,
+    games_played int not null default 0,
+    min text, -- avg minutes e.g. "35.5"
+    created_at timestamptz not null default now(),
+    unique (api_player_id, season) -- one row per player per season
+);
+
+create index idx_season_avg_player on season_avg (api_player_id);
+
+create table teams (
+    id uuid primary key default gen_random_uuid(),
+    team_abbr text not null,
+    team_name text not null,
+    conference text not null,
+    wins int not null default 0,
+    losses int not null default 0,
+    conference_rank int,
+    season int not null,
+    created_at timestamptz not null default now(),
+    unique (team_abbr, season)
+);

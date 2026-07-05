@@ -71,33 +71,70 @@ function compute_time() {
     }
 
 
-serve(async () => {
-    const dates = compute_time()
-
+serve(async (req) => {
     if (!balldontlie_key){
         console.error("MISSING KEY!")
         return new Response("Missing API Key", {status: 500})
     }
 
-    const start_date = dates[0]
-    const end_date = dates[5]
-    const url = `https://api.balldontlie.io/v1/games?start_date=${start_date}&end_date=${end_date}`
-    
-    const res = await fetch(url, {
-        headers: {
-            Authorization: balldontlie_key
-        }
-    })
+    const req_url = new URL(req.url)
+    const start_param = req_url.searchParams.get("start")
+    const end_param = req_url.searchParams.get("end")
 
-    if (!res.ok){
-        console.error("balldontlie API Error:", res.status)
-        return new Response("balldontlie API Error: ", {status: 500}) //Wrong
+    if ((start_param && !end_param) || (!start_param && end_param)){
+        return new Response("Need both dates", {status: 400})
     }
 
-    const a = await res.json()
-    const games = a.data
+    let start_date: string
+    let end_date: string
 
-    const rows = games.map((game: balldontlie_api_datatype) => {
+    if (start_param && end_param){
+        start_date = start_param
+        end_date = end_param
+    } else {
+        const dates = compute_time()
+        start_date = dates[0]
+        end_date = dates[5]
+    }
+
+    const all_games: balldontlie_api_datatype[] = []
+    let cursor: string | null = null
+
+    // get all pages
+    while (true){
+        let games_url = `https://api.balldontlie.io/v1/games?start_date=${start_date}&end_date=${end_date}&per_page=100`
+        if (cursor){
+            games_url += `&cursor=${cursor}`
+        }
+
+        const res = await fetch(games_url, {
+            headers: {
+                Authorization: balldontlie_key
+            }
+        })
+
+        if (!res.ok){
+            console.error("balldontlie API Error:", res.status)
+            return new Response("API Error", {status: 500})
+        }
+
+        const a = await res.json()
+        if (a.data.length === 0) break
+
+        all_games.push(...a.data)
+
+        if (a.meta && a.meta.next_cursor){
+            cursor = a.meta.next_cursor
+        } else {
+            break
+        }
+    }
+
+    if (all_games.length === 0){
+        return new Response("No Games")
+    }
+
+    const rows = all_games.map((game: balldontlie_api_datatype) => {
         return {
             api_game_id: game.id,
             home_team: game.home_team.full_name,
@@ -110,7 +147,7 @@ serve(async () => {
     })
 
     const {error} = await supabase.from("games").upsert(rows, {onConflict : "api_game_id"})
-    // Only have to know errors or not 
+    // Only have to know err or not 
     if (error) {
         console.error("upsert error:", error.message)
         return new Response("Error: ", {status: 500})
@@ -119,6 +156,3 @@ serve(async () => {
     return new Response("OK")
     
 })
-
-// Next Version in M2/3: Add status " Postponed "
-// Next Nwxt version in M2/3: Add Regular and Playoff data in past several years，should add logics in different pages

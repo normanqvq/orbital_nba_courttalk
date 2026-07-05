@@ -50,7 +50,7 @@ export const TeamLogos: TeamLogo[] = [
         arena_bg: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Ftxarena.jpg"
     },
     {
-        team: "Los Angeles Clippers",
+        team: "LA Clippers",
         abbr: "LAC",
         city: "Los Angeles",
         image: "https://cdn.nba.com/logos/nba/1610612746/primary/L/logo.svg",

@@ -4,16 +4,23 @@ import { useState } from "react"
 import { Search } from "lucide-react"
 import { Link } from 'react-router-dom'
 
-import {TeamsData} from "../data/teamStats"
-import type {Team} from "../data/teamStats"
+
+
+
+import { useTeam } from '../hooks/useTeam'
+import { TeamLogos } from '../data/teamLogo'
+import type { teams } from '../types'
+
 
 const METHODS = [
 
   {value: "Eastern", label: "East Conference"   },
   {value: "Western", label: "Western Conference"   },
-  
+
 
 ] as const
+
+const seasons = [2025, 2024, 2023, 2022, 2021] as const
 
 type Method = typeof METHODS[number]["value"]
 
@@ -23,6 +30,14 @@ const inactiveStyle = "text-white/40 hover:bg-white/5 hover:text-white/70"
 
 function TeamsPage() {
   const [method, setMethod] = useState<Method>("Eastern")
+  const [season, setSeason] = useState(2025)
+
+  let conf = "East"
+  if (method === "Western") {
+    conf = "West"
+  }
+
+  const { teams } = useTeam({ conference: conf, season: season })
 
   return (
     <main className="min-h-[295px] bg-court-black pt-[100px]">
@@ -34,6 +49,9 @@ function TeamsPage() {
             <div className="min-h-screen border-r border-orange-400 bg-black/10 lg:min-h-full">
               <div className="p-1">
                 <SelectionMethodBar method={method} changeState={setMethod} />
+                <div className="border-t border-white/10" />
+                <p className="px-3 py-2.5 text-sm font-semibold tracking-wide text-white/40">Seasons</p>
+                <SeasonSelect season={season} changeSeason={setSeason} />
               </div>
             </div>
 
@@ -47,7 +65,7 @@ function TeamsPage() {
 
               
               <div className=" p-4">
-                <TeamList teams={TeamsData} method={method} />
+                <TeamList teams={teams} />
               </div>
 
           </div>
@@ -101,18 +119,35 @@ function SearchBar() {
 
 
 
-function TeamList({ teams, method }: { teams: Team[], method: Method }) {
-  const filteredTeamList = teams.filter((team) => team.conference === method)
-  const sortedTeamList = filteredTeamList.sort((a, b) => a.ranking - b.ranking)
+function SeasonSelect({ season, changeSeason }: { season: number, changeSeason: (s: number) => void }) {
+  const options = []
+  for (let i = 0; i < seasons.length; i++) {
+    const s = seasons[i]
+    const is_active = season === s
+    options.push(
+      <button
+        key={s}
+        className={`${baseStyle} ${is_active ? activeStyle : inactiveStyle}`}
+        onClick={() => changeSeason(s)}
+        type="button"
+      >
+        {s}-{s + 1}
+      </button>
+    )
+  }
   return (
-      
-   
+    <nav className="flex flex-col gap-3">
+      {options}
+    </nav>
+  )
+}
+
+function TeamList({ teams }: { teams: teams[] }) {
+  return (
       <div className="flex flex-col gap-1 max-h-full overflow-y-auto h-[800px]">
-        {sortedTeamList.map((team)=>(
-          <TeamCard key={team.name} team={team} />
-        ))
-        }
-        
+        {teams.map((team) => (
+          <TeamCard key={team.team_abbr} team={team} />
+        ))}
       </div>
     
 
@@ -124,35 +159,26 @@ function TeamList({ teams, method }: { teams: Team[], method: Method }) {
 
 
 
-function TeamCard({team}: {team: Team}) {
-  const teamInfo = TeamsData.find((t) => t.name === team.name)
-  const teamPath = teamInfo ? `/team/${teamInfo.abbr}` : "/teams"
+function TeamCard({team}: {team: teams}) {
+  const logo = TeamLogos.find(t => t.abbr === team.team_abbr)
 
-  
   return (
-    
-    <Link to={teamPath} >
-    
+    <Link to={`/team/${team.team_abbr}`} >
     <div className="flex  gap-30 bg-court-panelSoft rounded-lg p-4 max-h-20 hover:bg-orange-600 hover:text-black transition">
-        
-        <div className="flex w-60 font-bold text-white/70">    
-            
+
+        <div className="flex w-60 font-bold text-white/70">
+
             <div className="w-8 text-center text-sm font-bold text-white/70">
-              {team.ranking}
+              {team.conference_rank}
             </div>
 
-            <img className="rounded-full w-15 h-15 object-cover"
-            
-            src={team.image}
-            />
+            <img className="rounded-full w-15 h-15 object-cover" src={logo?.image ?? ""} />
 
             <div className="w-8 text-center text-sm font-bold text-white/70">
-              {team.name}
+              {team.team_name}
             </div>
 
         </div>
-
-        
 
         <div className="w-20 text-center text-sm font-bold text-white/70">
           {team.wins}
@@ -164,16 +190,7 @@ function TeamCard({team}: {team: Team}) {
           {team.losses === 1 ? " loss" : " losses"}
         </div>
 
-        <div className="w-60 text-center text-sm font-bold text-white/70">
-          {team.recent}
-        </div>
-
-
-        
       </div>
-
-        
-
     </Link>
 
   )
