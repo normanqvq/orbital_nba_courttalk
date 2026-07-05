@@ -4,8 +4,13 @@ import { useState } from "react"
 import { Search } from "lucide-react"
 import { Link } from 'react-router-dom'
 
-import {TeamsData} from "../data/teamStats"
-import type {Team} from "../data/teamStats"
+
+
+
+import { useTeam } from '../hooks/useTeam'
+import { TeamLogos } from '../data/teamLogo'
+import type { teams } from '../types'
+
 
 const METHODS = [
 
@@ -23,6 +28,13 @@ const inactiveStyle = "text-white/40 hover:bg-white/5 hover:text-white/70"
 
 function TeamsPage() {
   const [method, setMethod] = useState<Method>("Eastern")
+
+  let conf = "East"
+  if (method === "Western") {
+    conf = "West"
+  }
+
+  const { teams } = useTeam({ conference: conf, season: 2024 })
 
   return (
     <main className="min-h-[295px] bg-court-black pt-[100px]">
@@ -47,7 +59,7 @@ function TeamsPage() {
 
               
               <div className=" p-4">
-                <TeamList teams={TeamsData} method={method} />
+                <TeamList teams={teams} />
               </div>
 
           </div>
@@ -101,18 +113,12 @@ function SearchBar() {
 
 
 
-function TeamList({ teams, method }: { teams: Team[], method: Method }) {
-  const filteredTeamList = teams.filter((team) => team.conference === method)
-  const sortedTeamList = filteredTeamList.sort((a, b) => a.ranking - b.ranking)
+function TeamList({ teams }: { teams: teams[] }) {
   return (
-      
-   
       <div className="flex flex-col gap-1 max-h-full overflow-y-auto h-[800px]">
-        {sortedTeamList.map((team)=>(
-          <TeamCard key={team.name} team={team} />
-        ))
-        }
-        
+        {teams.map((team) => (
+          <TeamCard key={team.team_abbr} team={team} />
+        ))}
       </div>
     
 
