@@ -130,35 +130,26 @@ function TeamList({ teams }: { teams: teams[] }) {
 
 
 
-function TeamCard({team}: {team: Team}) {
-  const teamInfo = TeamsData.find((t) => t.name === team.name)
-  const teamPath = teamInfo ? `/team/${teamInfo.abbr}` : "/teams"
+function TeamCard({team}: {team: teams}) {
+  const logo = TeamLogos.find(t => t.abbr === team.team_abbr)
 
-  
   return (
-    
-    <Link to={teamPath} >
-    
+    <Link to={`/team/${team.team_abbr}`} >
     <div className="flex  gap-30 bg-court-panelSoft rounded-lg p-4 max-h-20 hover:bg-orange-600 hover:text-black transition">
-        
-        <div className="flex w-60 font-bold text-white/70">    
-            
+
+        <div className="flex w-60 font-bold text-white/70">
+
             <div className="w-8 text-center text-sm font-bold text-white/70">
-              {team.ranking}
+              {team.conference_rank}
             </div>
 
-            <img className="rounded-full w-15 h-15 object-cover"
-            
-            src={team.image}
-            />
+            <img className="rounded-full w-15 h-15 object-cover" src={logo?.image ?? ""} />
 
             <div className="w-8 text-center text-sm font-bold text-white/70">
-              {team.name}
+              {team.team_name}
             </div>
 
         </div>
-
-        
 
         <div className="w-20 text-center text-sm font-bold text-white/70">
           {team.wins}
@@ -170,16 +161,7 @@ function TeamCard({team}: {team: Team}) {
           {team.losses === 1 ? " loss" : " losses"}
         </div>
 
-        <div className="w-60 text-center text-sm font-bold text-white/70">
-          {team.recent}
-        </div>
-
-
-        
       </div>
-
-        
-
     </Link>
 
   )
