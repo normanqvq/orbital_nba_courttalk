@@ -8,6 +8,7 @@ import { usePlayers } from '../hooks/usePlayers'
 import { useGames } from '../hooks/useGames'
 import { usePosts } from '../hooks/usePosts'
 import { useArticles } from '../hooks/useArticles'
+import { useTeam } from '../hooks/useTeam'
 import type { players, games, posts, articles } from "../types"
 
 
@@ -50,6 +51,16 @@ function CategoryTabs(
 function PlayerList({ players}: { players: players[]}) {
   return (
       <div className="flex flex-col gap-4 max-h-full overflow-y-auto h-[800px]">
+        <div className="flex gap-20 px-4 text-xs font-bold text-white/40 uppercase tracking-widest">
+          <div className="w-60">Player</div>
+          <div className="w-8 text-center">Team</div>
+          <div className="w-8 text-center">Pos</div>
+          <div className="w-8 text-center">PTS</div>
+          <div className="w-8 text-center">REB</div>
+          <div className="w-8 text-center">AST</div>
+          <div className="w-8 text-center">FG%</div>
+          <div className="w-8 text-center">FT%</div>
+        </div>
         {players.map((player)=>(
           <PlayerCard key={player.api_player_id} player={player}/>
         ))
@@ -275,6 +286,7 @@ export default function TeamHomePage(){
     const { players } = usePlayers({ team_abbr: teamAbbr })
     const teamData = TeamsData.find(team => team.abbr === teamAbbr)
     const { games } = useGames({ team: teamData?.name })
+    const { teams: team_seasons } = useTeam({ team_abbr: teamAbbr })
     const { posts } = usePosts({ team_tag: teamAbbr })
     const { articles } = useArticles({ team_tag: teamAbbr })
 
@@ -299,10 +311,11 @@ export default function TeamHomePage(){
 
                 <div className=" rounded-lg p-6 ">
                 <h2 className="text-xl font-semibold text-white mb-4">Team Stats</h2>
-                <p className="text-sm text-zinc-400">Ranking: {teamData.ranking}</p>
-                <p className="text-sm text-zinc-400">Wins: {teamData.wins}</p>
-                <p className="text-sm text-zinc-400">Losses: {teamData.losses}</p>
-                <p className="text-sm text-zinc-400">Recent Performance: {teamData.recent}</p>
+                {team_seasons.sort((a, b) => a.season - b.season).map((s) => (
+                    <p key={s.season} className="text-sm text-zinc-400">
+                        Season {s.season}-{(s.season + 1).toString().slice(2)}: {s.wins}W {s.losses}L (Rank #{s.conference_rank})
+                    </p>
+                ))}
                 </div>
 
                 <div className=" rounded-lg p-6 ">

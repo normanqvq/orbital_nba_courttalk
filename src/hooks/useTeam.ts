@@ -5,6 +5,7 @@ import type { teams } from "../types"
 interface teams_filter {
     conference?: string
     season?: number
+    team_abbr?: string
 }
 
 export function useTeam(filter?: teams_filter){
@@ -28,6 +29,10 @@ export function useTeam(filter?: teams_filter){
                 query = query.eq('season', filter.season)
             }
 
+            if (filter?.team_abbr) {
+                query = query.eq('team_abbr', filter.team_abbr)
+            }
+
             const { data, error: fetch_err } = await query
 
             if (fetch_err) {
@@ -47,7 +52,7 @@ export function useTeam(filter?: teams_filter){
             set_loading(false)
         }
         fetch_teams()
-    },[filter?.conference, filter?.season])
+    },[filter?.conference, filter?.season, filter?.team_abbr])
 
 
     return { teams, loading, error }
