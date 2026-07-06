@@ -2,7 +2,7 @@ import AdminModeration from "../pages/AdminModeration"
 import type { reports } from "../types"
 
 import { fireEvent, render, screen } from "@testing-library/react"
-import { beforeEach, describe, expect, test, vi }
+import { beforeEach, describe, expect, test, vi } from "vitest"
 
 
 const mock_reports = vi.hoisted(() => ({
@@ -30,7 +30,7 @@ vi.mock("../lib/supabase", () => ({
                 in: async () => ({
                     data: [{
                         id: "post1",
-                        title: "Jayson He deceiveds others emotionally",
+                        title: "Jayson He deceives others emotionally",
                         author_name: "Jason"
                     }],
                     error: null
@@ -71,3 +71,48 @@ const fake_reports = [
         reporter: { username: "user3" }
     }
 ] as reports[]
+
+
+describe("AdminModeration", () => {
+    beforeEach(() => {
+        mock_reports.data = fake_reports
+        mock_reports.resolve.mockReset()
+        mock_reports.dismiss.mockReset()
+    })
+
+    // tabs expansion 
+
+    test("expand for detail", async () => {
+        render(<AdminModeration />)
+
+        fireEvent.click(await screen.findByText('"Jayson He deceives others emotionally"'))
+
+        expect(screen.getByText("@Jason")).toBeInTheDocument()
+
+        expect(screen.getByText("this is spam")).toBeInTheDocument()
+    })
+
+    // click check remove
+    test("remove", async () => {
+        render(<AdminModeration />)
+
+        fireEvent.click(await screen.findByText('"Jayson He deceives others emotionally"'))
+
+        fireEvent.click(screen.getByRole("button", { name: /Remove Content/ }))
+
+        expect(mock_reports.resolve).toHaveBeenCalledWith(
+            "report1", "post", "post1" // report ID/type/content's id
+        )
+    })
+
+    // dismiss part
+    test("dismiss", async () => {
+        render(<AdminModeration />)
+
+        fireEvent.click(await screen.findByText('"Jayson He deceives others emotionally"'))
+
+        fireEvent.click(screen.getByRole("button", { name: "Dismiss" }))
+
+        expect(mock_reports.dismiss).toHaveBeenCalledWith("report1")
+    })
+})

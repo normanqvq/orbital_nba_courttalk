@@ -65,7 +65,7 @@ describe("ChatRoom Page", () => {
     })
 
 
-    test("cannot send empty message", () => {
+    test("empty msg cannot send", () => {
         show_page()
 
         const input = screen.getByPlaceholderText("Type a message here...")
@@ -79,7 +79,7 @@ describe("ChatRoom Page", () => {
         expect(mock_chat.send_msg).not.toHaveBeenCalled()
     })
 
-    test("logged in user can send message", () => {
+    test("send msg no problem", () => {
         show_page()
 
         const input = screen.getByPlaceholderText("Type a message here...")
