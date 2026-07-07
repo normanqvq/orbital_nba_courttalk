@@ -70,12 +70,14 @@ describe("ChatRoom Page", () => {
 
         const input = screen.getByPlaceholderText("Type a message here...")
 
+            // empty imput “ ”
         fireEvent.change(input, {
             target: { value: "   " }
         })
 
         fireEvent.click(screen.getByRole("button", { name: "Send" }))
 
+        // no trigger
         expect(mock_chat.send_msg).not.toHaveBeenCalled()
     })
 
