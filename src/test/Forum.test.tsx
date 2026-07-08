@@ -4,43 +4,37 @@ import { describe, expect, test, vi } from "vitest"
 import ForumPage from "../pages/Forum"
 
 const mock_box = vi.hoisted(() => ({
+
+    // fake forum data
     posts: [
         {
             id: "post1",
-            author_id: "user1",
-            author_name: "JAYSON",
+            author_name: "Jayson",
             author_initials: "J",
             avatar_color: "#f97316",
-            avatar_url: null,
-            author_type: "user" as const,
             image_url: "https://example.com/post.png",
-            title: "POST",
-            body: "111",
+            title: "Jayson post",
+            body: "Jason said sixers good",
             created_time: "2026-06-18T10:00:00Z",
             topics: ["hot-matches"],
             team_tags: ["PHI"],
             num_of_comments: 2,
             num_of_views: 10,
             num_of_likes: 5,
-            num_of_shares: 0,
             is_pinned: false,
-            is_hot: true,
-            tags: [],
-            is_deleted: false,
+            is_hot: true
         },
     ],
 
     arts: [
         {
             id: "art1",
-            user_id: "u2",
-            author_name: "WILLIAM",
+            author_name: "William",
             author_initials: "W",
             avatar_color: "#3b82f6",
-            avatar_url: null,
             image_url: "https://example.com/arts.png",
-            title: "Article",
-            body: "222",
+            title: "William article",
+            body: "William writes lakers news",
             created_time: "2026-06-18T11:00:00Z",
             topics: ["off-court"],
             team_tags: ["LAL"],
@@ -48,9 +42,7 @@ const mock_box = vi.hoisted(() => ({
             num_of_views: 1,
             num_of_likes: 1,
             is_pinned: false,
-            is_hot: false,
-            tags: [],
-            is_deleted: false,
+            is_hot: false
         }
     ]
 }))
@@ -71,6 +63,7 @@ vi.mock("../hooks/useArticles", () => ({
     }),
 }))
 
+// no test for recommend
 vi.mock("../components/RecommendPanel", () => ({
     default: () => <div></div>
 }))
@@ -86,34 +79,34 @@ function show_forum(){
 
 describe("Forum page", () => {
     
-    test("can see articles && posts", () => {
+    test("post and article no prob", () => {
         show_forum()
 
-        expect(screen.getByText("POST")).toBeInTheDocument()
-        expect(screen.getByText("Article")).toBeInTheDocument()
+        expect(screen.getByText("Jayson post")).toBeInTheDocument()
+        expect(screen.getByText("William article")).toBeInTheDocument()
     })
 
-    test("only show posts", () => {
+    test("post filter no prob", () => {
         show_forum()
 
+        // change to post only
         fireEvent.change(screen.getByRole("combobox"), {
             target: { value: "post" },
         })
 
-        // use query as article should disappear
-        expect(screen.queryByText("POST")).toBeInTheDocument()
-        expect(screen.queryByText("Article")).not.toBeInTheDocument()
+        expect(screen.queryByText("Jayson post")).toBeInTheDocument()
+        expect(screen.queryByText("William article")).not.toBeInTheDocument()
     })
 
-    test("only show articles", () => {
+    test("article filter no prob", () => {
         show_forum()
 
-
+        // now only article
         fireEvent.change(screen.getByRole("combobox"), {
             target: { value: "article" },
         })
 
-        expect(screen.queryByText("POST")).not.toBeInTheDocument()
-        expect(screen.queryByText("Article")).toBeInTheDocument()
+        expect(screen.queryByText("Jayson post")).not.toBeInTheDocument()
+        expect(screen.queryByText("William article")).toBeInTheDocument()
     })
 })
