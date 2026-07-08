@@ -70,7 +70,7 @@ describe("ChatRoom Page", () => {
 
         const input = screen.getByPlaceholderText("Type a message here...")
 
-            // empty imput “ ”
+            // empty msg
         fireEvent.change(input, {
             target: { value: "   " }
         })
@@ -81,7 +81,7 @@ describe("ChatRoom Page", () => {
         expect(mock_chat.send_msg).not.toHaveBeenCalled()
     })
 
-    test("send msg no problem", () => {
+    test("send msg no prob", () => {
         show_page()
 
         const input = screen.getByPlaceholderText("Type a message here...")

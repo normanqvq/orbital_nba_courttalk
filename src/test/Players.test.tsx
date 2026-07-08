@@ -9,54 +9,153 @@ import type { players } from "../types"
 vi.mock("../hooks/usePlayers")
 const mock_use_players = vi.mocked(usePlayers)
 
-function make_player(
-    api_player_id: number,
-    first_name: string,
-    last_name: string,
-    pts: number,
-    reb: number,
-    ast: number,
-    fg_pct: number,
-    ft_pct: number,
-): players {
-    return {
-        id: String(api_player_id),
-        api_player_id,
-        first_name,
-        last_name,
-        position: "G",
-        team_abbr: "TST",
-        team_name: "Test Team",
-        jersey_number: String(api_player_id),
+// real db data can change, use fake players 
+const mock_players: players[] = [
+    {
+        id: "1",
+        api_player_id: 1,
+        first_name: "Kevin",
+        last_name: "Durant",
+        position: "F",
+        team_abbr: "HOU",
+        team_name: "Rockets",
+        jersey_number: "35",
         created_at: "",
         season_avg: [
             {
-                id: "avg-" + api_player_id,
-                api_player_id,
+                id: "avg-1",
+                api_player_id: 1,
                 season: 2025,
-                pts,
-                reb,
-                ast,
+                pts: 35,
+                reb: 7,
+                ast: 5,
                 stl: 0,
                 blk: 0,
-                fg_pct,
-                ft_pct,
+                fg_pct: 0.52,
+                ft_pct: 0.88,
                 fg3_pct: null,
                 games_played: 1,
                 min: null,
                 created_at: "",
             },
         ],
-    }
-}
-
-// real db data can change, use fake players so tests stay same
-const mock_players = [
-    make_player(1, "Kevin", "Durant", 35, 7, 5, 0.52, 0.88),
-    make_player(2, "Dennis", "Rodman", 5, 18, 2, 0.48, 0.58),
-    make_player(3, "Luka", "Doncic", 30, 8, 11, 0.49, 0.79),
-    make_player(4, "Nikola", "Jokic", 28, 12, 9, 0.63, 0.82),
-    make_player(5, "Damian", "Lillard", 27, 4, 7, 0.45, 0.93),
+    },
+    {
+        id: "2",
+        api_player_id: 2,
+        first_name: "Dennis",
+        last_name: "Rodman",
+        position: "F",
+        team_abbr: "CHI",
+        team_name: "Bulls",
+        jersey_number: "91",
+        created_at: "",
+        season_avg: [
+            {
+                id: "avg-2",
+                api_player_id: 2,
+                season: 2025,
+                pts: 5,
+                reb: 18,
+                ast: 2,
+                stl: 0,
+                blk: 0,
+                fg_pct: 0.48,
+                ft_pct: 0.58,
+                fg3_pct: null,
+                games_played: 1,
+                min: null,
+                created_at: "",
+            },
+        ],
+    },
+    {
+        id: "3",
+        api_player_id: 3,
+        first_name: "Luka",
+        last_name: "Doncic",
+        position: "G",
+        team_abbr: "LAL",
+        team_name: "Lakers",
+        jersey_number: "77",
+        created_at: "",
+        season_avg: [
+            {
+                id: "avg-3",
+                api_player_id: 3,
+                season: 2025,
+                pts: 30,
+                reb: 8,
+                ast: 11,
+                stl: 0,
+                blk: 0,
+                fg_pct: 0.49,
+                ft_pct: 0.79,
+                fg3_pct: null,
+                games_played: 1,
+                min: null,
+                created_at: "",
+            },
+        ],
+    },
+    {
+        id: "4",
+        api_player_id: 4,
+        first_name: "Nikola",
+        last_name: "Jokic",
+        position: "C",
+        team_abbr: "DEN",
+        team_name: "Nuggets",
+        jersey_number: "15",
+        created_at: "",
+        season_avg: [
+            {
+                id: "avg-4",
+                api_player_id: 4,
+                season: 2025,
+                pts: 28,
+                reb: 12,
+                ast: 9,
+                stl: 0,
+                blk: 0,
+                fg_pct: 0.63,
+                ft_pct: 0.82,
+                fg3_pct: null,
+                games_played: 1,
+                min: null,
+                created_at: "",
+            },
+        ],
+    },
+    {
+        id: "5",
+        api_player_id: 5,
+        first_name: "Damian",
+        last_name: "Lillard",
+        position: "G",
+        team_abbr: "POR",
+        team_name: "Blazers",
+        jersey_number: "0",
+        created_at: "",
+        season_avg: [
+            {
+                id: "avg-5",
+                api_player_id: 5,
+                season: 2025,
+                pts: 27,
+                reb: 4,
+                ast: 7,
+                stl: 0,
+                blk: 0,
+                fg_pct: 0.45,
+                ft_pct: 0.93,
+                fg3_pct: null,
+                games_played: 1,
+                min: null,
+                created_at: "",
+            },
+        ],
+    },
 ]
 
 function show_players(){
@@ -80,6 +179,7 @@ function player_rank(player_name: string){
 
 describe("Players page", () => {
     beforeEach(() => {
+        // fake hook data
         mock_use_players.mockReturnValue({
             players: mock_players,
             loading: false,
@@ -87,14 +187,15 @@ describe("Players page", () => {
         })
     })
 
-    test("show players data", () => {
+    // Different sorting ways:
+    test("scores", () => {
         //default ranking by score, 1st is KD
         show_players()
 
         expect(player_rank("Kevin Durant")).toHaveTextContent("1")
     })
 
-    test("Rebounds no problem", () => {
+    test("rebounds", () => {
         show_players()
 
         fireEvent.click(screen.getByRole("button", { name: "Rebounds" }))
@@ -102,7 +203,7 @@ describe("Players page", () => {
         expect(player_rank("Dennis Rodman")).toHaveTextContent("1")
     })
 
-    test("Assists no problem", () => {
+    test("assists", () => {
         show_players()
 
         fireEvent.click(screen.getByRole("button", { name: "Assists" }))
@@ -110,7 +211,7 @@ describe("Players page", () => {
         expect(player_rank("Luka Doncic")).toHaveTextContent("1")
     })
 
-    test("FGP no problem", () => {
+    test("FGP", () => {
         show_players()
 
         fireEvent.click(screen.getByRole("button", { name: "Field Goals Percentage" }))
@@ -118,7 +219,7 @@ describe("Players page", () => {
         expect(player_rank("Nikola Jokic")).toHaveTextContent("1")
     })
 
-    test("FTP no problem", () => {
+    test("FTP", () => {
         show_players()
 
         fireEvent.click(screen.getByRole("button", { name: "Free Throws Percentage" }))
@@ -126,7 +227,7 @@ describe("Players page", () => {
         expect(player_rank("Damian Lillard")).toHaveTextContent("1")
     })
 
-    test("Names no problem", () => {
+    test("name", () => {
         show_players()
 
         fireEvent.click(screen.getByRole("button", { name: "Name" }))
@@ -137,6 +238,7 @@ describe("Players page", () => {
     test("change season", () => {
         show_players()
 
+        // 2024 button should send 2024
         fireEvent.click(screen.getByRole("button", { name: "2024-2025" }))
 
         expect(mock_use_players).toHaveBeenLastCalledWith({ season: 2024 })

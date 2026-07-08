@@ -29,7 +29,7 @@ describe("useGameStats", () => {
         mock_eq.mockReset()
     })
 
-    test("home/away split no problem", async () => {
+    test("home/away split no prob", async () => {
 
         // true but fake data
         const players = [

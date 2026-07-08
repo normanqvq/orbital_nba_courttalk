@@ -51,24 +51,6 @@ const fake_reports = [
         created_at: "2026-07-01",
         details: "this is spam",
         reporter: { username: "user1" }
-    },
-    {
-        id: "report2",
-        target_type: "post",
-        target_id: "post2",
-        reason: "abuse",
-        status: "resolved",
-        created_at: "2026-07-01",
-        reporter: { username: "user2" }
-    },
-    {
-        id: "report3",
-        target_type: "post",
-        target_id: "post3",
-        reason: "other",
-        status: "dismissed",
-        created_at: "2026-07-01",
-        reporter: { username: "user3" }
     }
 ] as reports[]
 
@@ -80,7 +62,7 @@ describe("AdminModeration", () => {
         mock_reports.dismiss.mockReset()
     })
 
-    // tabs expansion 
+    // expand report
 
     test("expand for detail", async () => {
         render(<AdminModeration />)
