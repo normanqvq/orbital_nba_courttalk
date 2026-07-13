@@ -202,6 +202,9 @@ grant select, insert, delete on comment_likes to authenticated;
 grant select on post_likes to anon;
 grant select, insert, delete on post_likes to authenticated;
 
+grant select on article_likes to anon;
+grant select, insert, delete on article_likes to authenticated;
+
 grant select on chat_msg to anon;
 grant select, insert, update on chat_msg to authenticated;
 
@@ -250,6 +253,26 @@ with check (liker_user_id = auth.uid());
 
 create policy "Allow delete post likes"
 on post_likes
+for delete
+to authenticated
+using (liker_user_id = auth.uid());
+
+create policy "Allow read article likes"
+on article_likes
+for select
+to public
+using (true);
+
+
+create policy "Allow insert article likes"
+on article_likes
+for insert
+to authenticated
+with check (liker_user_id = auth.uid());
+
+
+create policy "Allow delete article likes"
+on article_likes
 for delete
 to authenticated
 using (liker_user_id = auth.uid());
