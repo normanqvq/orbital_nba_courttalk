@@ -84,15 +84,25 @@ export function usePost(postId: string | undefined) {
       }
       checkLikes()
 
-      async function count_likes(){
-        if(!postId) return
-        const { count, error: count_err } = await supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', postId)
-        if(count_err){
-            console.error("Error counting likes:", count_err.message)
-        } else {
-            set_like_count(count || 0)
-        }
-      }
+	      async function count_likes(){
+	        if(!postId) return
+	        const { count, error: count_err } = await supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', postId)
+	        if(count_err){
+	            console.error("Error counting likes:", count_err.message)
+	        } else {
+	            const real_like_count = count || 0
+	            set_like_count(real_like_count)
+
+	            const { error: update_err } = await supabase
+	                .from('posts')
+	                .update({ num_of_likes: real_like_count })
+	                .eq('id', postId)
+
+	            if(update_err){
+	                console.error("Error updating post like count:", update_err.message)
+	            }
+	        }
+	      }
       count_likes()
  }, [postId,user])
 

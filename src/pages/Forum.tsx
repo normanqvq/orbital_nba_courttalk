@@ -1,7 +1,7 @@
 
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { PenSquare, TrendingUp, Filter, Clock, MessageCircle, Eye, ThumbsUp, Pin } from "lucide-react"
+import { PenSquare, TrendingUp, Filter, Clock, MessageCircle, Eye, ThumbsUp, Pin, Search } from "lucide-react"
 import { Link } from "react-router-dom"
 
 
@@ -398,8 +398,23 @@ function ForumPage() {
                     <option value="article">Articles Only</option>
 
                   </select>
+
+                  <div className="toolbar" />
+                  <button
+                    type="button"
+                    onClick={() => navi("/forum/searchPostAndArticle")}
+                    className="search-button w-[200px] flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-sm text-white border border-white/10 hover:bg-white/20 transition"
+                  >
+                    <Search size={16} />
+                    <span className="w-auto text-xs text-white/40">Search</span>
+                  </button>
+                  
+
+                  </div>
                   <span className="ml-auto text-xs text-white/40">{posts.length + arts.length} items</span>
-                </div>
+
+                  
+                
 
                 <ContLst posts={posts} arts={arts} category={category} sort={sort} cont_filter={cont_filter} />
               </div>

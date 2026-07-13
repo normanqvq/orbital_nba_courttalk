@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import SearchPostAndArticle from './pages/searchPostAndArticle'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -39,7 +40,7 @@ function App() {
         <Route path="/forum" element={<Forum />} />
         <Route path="/forum/new" element={<SendRead />} />
         <Route path="/forum/:postId" element={<SamplePostDetail />} />
-        <Route path="/articles/:article_id" element={<ArticleDetail />} />
+        <Route path="/articles/:articleId" element={<ArticleDetail />} />
         <Route path="/chat/:teamAbbr" element={<ChatRoom />} />
         <Route path="/dm/:otherUserId" element={<PrivateChat />} />
         <Route path="/team/:teamAbbr" element={<TeamHomePage />} />
@@ -47,6 +48,7 @@ function App() {
         <Route path="/userProfile/:userId" element={<UserProfile />} />
         <Route path="/followers/:userId" element={<FollowerList />} />
         <Route path="/following/:userId" element={<FollowingList />} />
+        <Route path="/forum/searchPostAndArticle" element={<SearchPostAndArticle />} />
         
 
         <Route path="*" element={<Navigate to="/" replace />} />

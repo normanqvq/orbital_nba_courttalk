@@ -106,6 +106,14 @@ create table articles(
     tags text[] default '{}'
 );
 
+create table article_likes(
+    id uuid primary key default gen_random_uuid(),
+    article_id uuid not null references articles(id) on delete cascade,
+    liker_user_id uuid not null references profiles(id) on delete cascade,
+    created_at timestamptz not null default now(),
+    unique (article_id, liker_user_id) -- one like per user per article
+);
+
 -- target_type: which table
 -- target_id: which row
 create table comments(
