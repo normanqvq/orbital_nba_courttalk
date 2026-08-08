@@ -69,12 +69,6 @@ Most sports platforms focus on news and statistics but lack real fan interaction
 
 ![Profile Page](docs/images_in_readme/Profile_page.png)
 
-**Moderation** — users submit reports, admins make the final decision:
-
-![Submit Report](docs/images_in_readme/user_moderation.png)
-
-![Admin Moderation](docs/images_in_readme/admin_moderation.png)
-
 ## Architecture
 
 ![Database System Architecture](docs/images_in_readme/database_system_architecture_m1.png)
@@ -84,11 +78,17 @@ Most sports platforms focus on news and statistics but lack real fan interaction
 - **Data sync:** an Edge Function calls the balldontlie API on a cron and upserts into Supabase. API keys are hidden in the server — not visible in the browser even with DevTools open. And even if 1000 users are refreshing the page, there is only 1 request to balldontlie.
 
 <details>
-<summary>Database design & user flow diagrams</summary>
+<summary>More design diagrams: database design, user flow & moderation workflow</summary>
 
 ![Database Design](docs/images_in_readme/database_design_m1.png)
 
 ![User Flow Chart](docs/images_in_readme/Users_flow_chart_m1.png)
+
+**Moderation workflow** — how a report travels from a user's submission to the admin's final decision:
+
+![Moderation workflow — users' side](docs/images_in_readme/user_moderation.png)
+
+![Moderation workflow — admin's side](docs/images_in_readme/admin_moderation.png)
 
 </details>
 
