@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/tests-52_passing-brightgreen" alt="Tests"/>
 </p>
 
-Built for **Orbital 2026 (Project Apollo 11)** by team **1and0**:
+Built for **Orbital 2026** by team **1and0**:
 
 - Lyu Jinhan ([normanqvq](https://github.com/normanqvq))
 - Xu Ruijie ([Simon-Xu3](https://github.com/Simon-Xu3))
